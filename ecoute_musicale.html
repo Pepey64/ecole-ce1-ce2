@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>La boîte à musique — écoute musicale (CE1-CE2)</title>
+<style>
+:root { --paper:#FAF6EA; --line:rgba(46,111,149,0.16); --ink:#243B2C; --red:#D6483D; --blue:#2E6F95; --yellow:#F2B33D; --green:#4C9A5B; --violet:#6B4C9A; --card-border:#E4DCC4; --doux:#7A7458; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; color:var(--ink); background-color:var(--paper);
+  background-image:repeating-linear-gradient(var(--line) 0px, var(--line) 1px, transparent 1px, transparent 28px);
+  font-family:'Nunito','Segoe UI',Verdana,sans-serif; -webkit-tap-highlight-color:transparent; }
+.hand { font-family:'Patrick Hand','Segoe Print','Comic Sans MS','Bradley Hand',cursive; }
+.wrap { max-width:70rem; margin:0 auto; padding:1.2rem 1rem 4rem; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+h1 { margin:0; font-size:2.8rem; line-height:1; font-weight:400; }
+h2 { margin:.2rem 0 .6rem; font-size:1.9rem; font-weight:400; }
+h3 { margin:.2rem 0 .4rem; font-size:1.25rem; }
+.sub { margin:.25rem 0 0; font-weight:600; color:var(--violet); }
+.retour { color:var(--blue); font-weight:700; text-decoration:none; font-size:.95rem; }
+button { font-family:inherit; cursor:pointer; border:0; font-weight:700; border-radius:9999px; transition:transform .15s; touch-action:manipulation; color:inherit; }
+button:active { transform:scale(.95); } button:focus-visible, a:focus-visible, select:focus-visible { outline:4px solid var(--yellow); outline-offset:2px; }
+.onglets { display:flex; flex-wrap:wrap; gap:.45rem; margin:1rem 0; }
+.onglets button { padding:.6rem 1.05rem; font-size:1.05rem; background:white; color:var(--violet); border:2px solid var(--card-border); min-height:48px; }
+.onglets button[aria-selected="true"] { background:var(--violet); color:white; border-color:var(--violet); }
+.carte { background:white; border:2px solid var(--card-border); border-left:8px solid var(--violet); border-radius:1rem; padding:1rem 1.1rem; margin-bottom:1rem; }
+.carte.bleue { border-left-color:var(--blue); } .carte.verte { border-left-color:var(--green); } .carte.jaune { border-left-color:var(--yellow); }
+.ligne { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+.ligne.centre { justify-content:center; }
+.puce { padding:.5rem 1rem; font-size:1rem; background:white; border:2px solid var(--card-border); min-height:44px; }
+.puce[aria-pressed="true"] { background:var(--ink); color:white; border-color:var(--ink); }
+.btn { padding:.7rem 1.4rem; font-size:1.1rem; background:var(--violet); color:white; min-height:50px; }
+.btn.bleu { background:var(--blue); } .btn.vert { background:var(--green); } .btn.gris { background:#F4EFE2; color:var(--ink); } .btn.rouge { background:var(--red); }
+.btn.gros { font-size:1.35rem; padding:.9rem 1.8rem; }
+.astuce { font-size:.95rem; color:var(--doux); margin:.4rem 0 0; }
+.grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:.8rem; }
+.oeuvre { text-align:left; background:white; border:2px solid var(--card-border); border-radius:1rem; padding:.8rem .9rem; display:flex; gap:.7rem; align-items:center; font-weight:400; min-height:5rem; }
+.oeuvre:hover { border-color:var(--violet); }
+.oeuvre .ico { font-size:2rem; flex:none; width:3rem; height:3rem; border-radius:.8rem; display:flex; align-items:center; justify-content:center; background:#F1ECF8; }
+.oeuvre.calme .ico { background:#E5EEF6; }
+.oeuvre b { display:block; font-size:1.08rem; line-height:1.2; }
+.oeuvre small { color:var(--doux); font-size:.9rem; }
+.oeuvre .vu { margin-left:auto; color:var(--green); font-size:1.3rem; flex:none; }
+.tag { display:inline-block; font-size:.85rem; font-weight:800; padding:.15rem .6rem; border-radius:9999px; background:#F1ECF8; color:var(--violet); margin:.1rem .15rem .1rem 0; }
+.tag.c { background:#E5EEF6; color:var(--blue); }
+
+/* Lecteur */
+.lecteur { background:#F7F3FC; border:2px solid #DCD0EE; border-radius:1rem; padding:.8rem 1rem; margin:.6rem 0 1rem; }
+.barre { height:14px; background:#E4DCC4; border-radius:9999px; overflow:hidden; margin:.6rem 0 .3rem; }
+.barre i { display:block; height:100%; width:0; background:var(--violet); border-radius:9999px; transition:width .25s linear; }
+.temps { display:flex; justify-content:space-between; font-size:.9rem; color:var(--doux); font-weight:700; }
+.etat { min-height:1.4rem; font-weight:700; color:var(--blue); margin-top:.3rem; }
+.etat.err { color:var(--red); }
+
+/* Étapes */
+.etapes { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0 .8rem; }
+.etapes button { background:white; border:2px solid var(--card-border); padding:.5rem .9rem; font-size:1rem; min-height:46px; }
+.etapes button[aria-selected="true"] { background:var(--blue); border-color:var(--blue); color:white; }
+.emotions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.emotions button { background:white; border:2px solid var(--card-border); border-radius:1rem; padding:.45rem .8rem; font-size:1.05rem; display:flex; align-items:center; gap:.4rem; min-height:52px; }
+.emotions button span.e { font-size:1.7rem; }
+.emotions button b { background:var(--yellow); color:var(--ink); border-radius:9999px; min-width:1.7rem; padding:0 .35rem; font-size:.95rem; }
+.emotions button b:empty { display:none; }
+.question { font-size:1.45rem; margin:.3rem 0 .5rem; }
+.reponses { display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center; margin-top:.6rem; }
+.reponses button { background:#F4EFE2; padding:.65rem 1.2rem; border-radius:1rem; font-size:1.2rem; border:3px solid transparent; min-height:54px; }
+.reponses button.bon { border-color:var(--green); background:#E7F5E8; } .reponses button.faux { border-color:var(--red); background:#FBEAE8; }
+.msg { min-height:2.2rem; font-weight:800; font-size:1.12rem; margin-top:.6rem; text-align:center; }
+.msg.good { color:var(--green); } .msg.bad { color:var(--red); }
+.progress { display:flex; gap:.35rem; margin-bottom:.6rem; }
+.dot { width:1.6rem; height:1.6rem; border-radius:9999px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; background:white; color:#B7AF92; border:2px solid #E4DCC4; }
+.dot.ok { background:var(--green); color:white; border-color:var(--green); } .dot.ko { background:var(--red); color:white; border-color:var(--red); } .dot.cur { border-color:var(--blue); color:var(--blue); }
+.fiche { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:.6rem; margin:.4rem 0 .8rem; }
+.fiche div { background:#FBF8F0; border:2px solid var(--card-border); border-radius:.8rem; padding:.55rem .75rem; }
+.fiche div small { display:block; color:var(--doux); font-weight:700; font-size:.85rem; }
+.fiche div span { font-size:1.15rem; font-weight:700; }
+.savais { background:#FFF6D8; border:3px dashed #e2c766; border-radius:1rem; padding:.8rem 1rem; font-size:1.15rem; }
+.vocab { display:flex; flex-wrap:wrap; gap:.4rem; }
+.vocab span { background:#EEF4F8; border:2px solid #CFE0EB; border-radius:.7rem; padding:.25rem .65rem; font-weight:700; }
+.vocab span em { font-style:normal; color:var(--doux); font-weight:600; }
+.tap { width:8rem; height:8rem; border-radius:9999px; background:var(--yellow); font-size:1.3rem; box-shadow:0 6px 0 #c98f22; }
+.tap:active { transform:translateY(4px); box-shadow:0 2px 0 #c98f22; }
+.tempo-res { font-size:1.4rem; font-weight:800; min-height:2rem; }
+
+/* Instruments */
+.familles { display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:.8rem; }
+.famille { background:white; border:2px solid var(--card-border); border-radius:1rem; padding:1rem; text-align:center; font-size:1.15rem; }
+.famille .e { font-size:3rem; display:block; }
+.famille[aria-pressed="true"] { border-color:var(--violet); background:#F7F3FC; }
+
+/* Frise */
+.periode { border-radius:1rem; padding:.7rem 1rem; margin:.8rem 0 .4rem; color:white; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.4rem; align-items:baseline; }
+.periode b { font-size:1.4rem; } .periode span { font-weight:700; opacity:.9; }
+.p-baroque { background:#9A6B2F; } .p-classique { background:#2E6F95; } .p-romantique { background:#A0405A; } .p-moderne { background:#4C9A5B; }
+.jalon { display:grid; grid-template-columns:5.2rem 1fr; gap:.8rem; align-items:start; padding:.5rem 0; border-bottom:2px dotted var(--card-border); }
+.jalon .an { font-family:'Patrick Hand',cursive; font-size:1.8rem; text-align:right; line-height:1.1; }
+.jalon .qui b { font-size:1.15rem; } .jalon .qui small { color:var(--doux); font-weight:700; }
+.lien-oeuvre { background:#F1ECF8; color:var(--violet); padding:.3rem .8rem; font-size:.95rem; margin:.25rem .25rem 0 0; min-height:38px; }
+.lien-oeuvre.vue::after { content:" ✓"; color:var(--green); }
+
+/* Devine */
+.bilan { text-align:center; padding:1.2rem 1rem; } .etoiles { font-size:3.4rem; letter-spacing:.3rem; color:var(--yellow); } .etoiles .vide { color:#E4DCC4; }
+.record { color:var(--doux); font-size:.95rem; }
+
+/* Carnet */
+.carnet-item { background:white; border:2px solid var(--card-border); border-radius:1rem; padding:.7rem .8rem; display:flex; gap:.6rem; align-items:center; }
+.carnet-item.non { opacity:.5; }
+.carnet-item .ico { font-size:1.8rem; }
+.carnet-item b { display:block; } .carnet-item small { color:var(--doux); }
+.coeur { margin-left:auto; background:none; font-size:1.6rem; min-width:44px; min-height:44px; flex:none; }
+.compteur { font-size:1.3rem; font-weight:800; }
+
+/* Nuit (retour au calme) */
+#nuit { position:fixed; inset:0; z-index:1000; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1.2rem; padding:1.5rem;
+  background:radial-gradient(ellipse at 50% 30%, #2b3a63 0%, #141c33 55%, #0a0f1f 100%); color:#EEF1FA; text-align:center; overflow:hidden; }
+#nuit.ouvert { display:flex; }
+#nuit .etoile { position:absolute; width:3px; height:3px; border-radius:50%; background:white; opacity:.6; animation:scintille 4s ease-in-out infinite; }
+@keyframes scintille { 0%,100% { opacity:.15; } 50% { opacity:.8; } }
+#nuit .titre { font-family:'Patrick Hand',cursive; font-size:clamp(1.8rem,4.5vw,3rem); line-height:1.1; z-index:1; }
+#nuit .compo { font-size:1.2rem; opacity:.75; z-index:1; margin-top:-.8rem; }
+.souffle-zone { position:relative; width:min(55vmin,22rem); height:min(55vmin,22rem); display:flex; align-items:center; justify-content:center; z-index:1; }
+.souffle { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, rgba(157,186,255,.55) 0%, rgba(107,76,154,.35) 60%, rgba(107,76,154,0) 72%);
+  transform:scale(.55); animation:respire 10s ease-in-out infinite; }
+.souffle.stop { animation:none; transform:scale(.75); opacity:.55; }
+@keyframes respire { 0% { transform:scale(.55); } 40% { transform:scale(1); } 50% { transform:scale(1); } 90% { transform:scale(.55); } 100% { transform:scale(.55); } }
+.souffle-texte { position:relative; font-size:clamp(1.4rem,3.5vw,2.2rem); font-weight:800; letter-spacing:.05em; }
+.lune { font-size:3.5rem; }
+#nuit .consigne { font-size:1.25rem; max-width:36rem; opacity:.9; z-index:1; min-height:3.2rem; }
+#nuit .nbarre { width:min(80vw,32rem); height:8px; background:rgba(255,255,255,.18); border-radius:9999px; overflow:hidden; z-index:1; }
+#nuit .nbarre i { display:block; height:100%; width:0; background:rgba(200,214,255,.8); transition:width .5s linear; }
+#nuit .ncmd { display:flex; gap:.7rem; z-index:1; flex-wrap:wrap; justify-content:center; }
+#nuit .ncmd button { background:rgba(255,255,255,.12); color:#EEF1FA; border:2px solid rgba(255,255,255,.3); padding:.6rem 1.2rem; font-size:1.05rem; min-height:48px; }
+#nuit .netat { font-size:1rem; opacity:.85; min-height:1.3rem; z-index:1; }
+table.credits { border-collapse:collapse; width:100%; font-size:.92rem; }
+table.credits td, table.credits th { border-bottom:1px solid var(--card-border); padding:.35rem .4rem; text-align:left; vertical-align:top; }
+table.credits a { color:var(--blue); }
+.cache { display:none !important; }
+@media (max-width:560px) { h1 { font-size:2.1rem; } .onglets button { font-size:.95rem; padding:.5rem .8rem; } .question { font-size:1.2rem; } .jalon { grid-template-columns:3.8rem 1fr; } .jalon .an { font-size:1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .souffle { animation-duration:14s; } #nuit .etoile { animation:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <a class="retour" href="index.html">← Ludothèque</a>
+      <h1 class="hand">🎼 La boîte à musique</h1>
+      <p class="sub">Retour au calme et écoute musicale : 29 extraits de 2 à 3 minutes.</p>
+    </div>
+  </div>
+
+  <div class="onglets" role="tablist" id="onglets">
+    <button role="tab" data-onglet="calme" aria-selected="true">🌙 Retour au calme</button>
+    <button role="tab" data-onglet="ecoute" aria-selected="false">🎧 Écoute active</button>
+    <button role="tab" data-onglet="instruments" aria-selected="false">🎻 Les instruments</button>
+    <button role="tab" data-onglet="frise" aria-selected="false">🕰️ La frise</button>
+    <button role="tab" data-onglet="devine" aria-selected="false">❓ Devine la musique</button>
+    <button role="tab" data-onglet="carnet" aria-selected="false">📒 Notre carnet</button>
+    <button role="tab" data-onglet="maitre" aria-selected="false">👩‍🏫 Enseignant</button>
+  </div>
+
+  <!-- ============ RETOUR AU CALME ============ -->
+  <section id="p-calme">
+    <div class="carte bleue">
+      <h2 class="hand">🌙 Le retour au calme</h2>
+      <p style="margin:.2rem 0 .7rem;font-size:1.1rem">On s'assoit, on pose la tête dans les bras ou on ferme les yeux. On respire avec le cercle et on écoute la musique jusqu'au bout, sans parler.</p>
+      <div class="ligne">
+        <button class="btn bleu gros" id="duJour">⭐ La musique du jour</button>
+        <button class="btn gris gros" id="hasard">🎲 Au hasard</button>
+      </div>
+      <div class="ligne" style="margin-top:.8rem">
+        <strong>Durée :</strong>
+        <div class="ligne" role="group" aria-label="Durée" id="durees">
+          <button class="puce" data-d="120" aria-pressed="false">2 min</button>
+          <button class="puce" data-d="180" aria-pressed="true">3 min</button>
+          <button class="puce" data-d="0" aria-pressed="false">Morceau entier</button>
+        </div>
+      </div>
+      <div class="ligne" style="margin-top:.5rem">
+        <strong>Cercle de respiration :</strong>
+        <div class="ligne" role="group" aria-label="Cercle de respiration" id="respi">
+          <button class="puce" data-r="1" aria-pressed="true">Oui</button>
+          <button class="puce" data-r="0" aria-pressed="false">Non</button>
+        </div>
+      </div>
+    </div>
+    <h3>Ou choisis une musique calme :</h3>
+    <div class="grille" id="listeCalme"></div>
+    <div class="carte jaune" style="margin-top:1rem">
+      <h3>📁 Jouer une musique de l'ordinateur</h3>
+      <p class="astuce" style="margin-top:0">Pratique si Internet ne marche pas : choisis un fichier audio (mp3…) enregistré sur l'ordinateur ou la tablette.</p>
+      <input type="file" id="fichierLocal" accept="audio/*" style="font-size:1rem;margin-top:.4rem">
+    </div>
+  </section>
+
+  <!-- ============ ÉCOUTE ACTIVE ============ -->
+  <section id="p-ecoute" class="cache">
+    <div id="ecouteListe">
+      <div class="carte">
+        <h2 class="hand">🎧 L'écoute active</h2>
+        <p style="margin:.2rem 0 .6rem;font-size:1.1rem">Choisis une œuvre. On l'écoute en 3 étapes : <b>① je ressens</b>, <b>② je cherche</b>, <b>③ je retiens</b>.</p>
+        <div class="ligne" role="group" aria-label="Filtre" id="filtreEcoute">
+          <button class="puce" data-f="tout" aria-pressed="true">Toutes</button>
+          <button class="puce" data-f="ecoute" aria-pressed="false">⚡ Pleines d'énergie</button>
+          <button class="puce" data-f="calme" aria-pressed="false">🌙 Calmes</button>
+          <button class="puce" data-f="carnaval" aria-pressed="false">🦁 Le Carnaval des animaux</button>
+        </div>
+      </div>
+      <div class="grille" id="listeEcoute"></div>
+    </div>
+    <div id="ecouteFiche" class="cache"></div>
+  </section>
+
+  <!-- ============ INSTRUMENTS ============ -->
+  <section id="p-instruments" class="cache">
+    <div class="carte verte">
+      <h2 class="hand">🎻 Les familles d'instruments</h2>
+      <p style="margin:.2rem 0;font-size:1.1rem">Touche une famille pour savoir comment on en joue et dans quelles musiques on l'entend.</p>
+    </div>
+    <div class="familles" id="familles"></div>
+    <div id="familleDetail" style="margin-top:1rem"></div>
+  </section>
+
+  <!-- ============ FRISE ============ -->
+  <section id="p-frise" class="cache">
+    <div class="carte jaune">
+      <h2 class="hand">🕰️ La frise des compositeurs</h2>
+      <p style="margin:.2rem 0;font-size:1.1rem">Un <b>compositeur</b>, c'est la personne qui invente et écrit la musique. Voici quand nos musiques ont été composées.</p>
+    </div>
+    <div id="frise"></div>
+  </section>
+
+  <!-- ============ DEVINE ============ -->
+  <section id="p-devine" class="cache">
+    <div class="carte" id="devineZone"></div>
+  </section>
+
+  <!-- ============ CARNET ============ -->
+  <section id="p-carnet" class="cache">
+    <div class="carte verte">
+      <h2 class="hand">📒 Notre carnet d'écoute</h2>
+      <p class="compteur" id="compteur"></p>
+      <p class="astuce" style="margin-top:0">Une œuvre entre dans le carnet quand on l'écoute en entier (retour au calme ou écoute active). Touche ❤️ pour nos œuvres préférées.</p>
+    </div>
+    <div class="grille" id="carnet"></div>
+    <p style="text-align:center;margin-top:1.4rem"><button class="btn gris" id="effacerCarnet">Effacer le carnet</button></p>
+  </section>
+
+  <!-- ============ ENSEIGNANT ============ -->
+  <section id="p-maitre" class="cache">
+    <div class="carte bleue">
+      <h2 class="hand">👩‍🏫 Pour l'enseignant</h2>
+      <h3>Une démarche d'écoute (cycle 2)</h3>
+      <p>Le programme du cycle 2 demande d'<b>écouter, comparer</b> et de <b>décrire et comparer des éléments sonores</b>, en construisant un vocabulaire précis et des repères culturels. L'appli suit une démarche courte et explicite, à répéter souvent :</p>
+      <ol style="font-size:1.05rem;line-height:1.5">
+        <li><b>J'écoute et je ressens</b> (écoute libre) : une première écoute en silence, puis on nomme ses impressions. On part des remarques des élèves pour faire ressortir ce qui saute aux oreilles.</li>
+        <li><b>J'écoute pour trouver</b> (écoute orientée) : une nouvelle écoute avec une consigne précise (le tempo, les nuances, un instrument, une surprise…) ; rétroaction immédiate.</li>
+        <li><b>Je retiens</b> : on fixe le titre, le compositeur, l'époque, les instruments et un « Le savais-tu ? ». On range l'œuvre dans le carnet, on la retrouve sur la frise, on la réentend dans le jeu « Devine la musique » (mémoire auditive).</li>
+      </ol>
+      <p>Les repères Éduscol pour l'écoute conseillent de <b>varier les entrées</b> (ne pas commencer systématiquement par les instruments) et d'<b>associer l'écoute au corps</b> : geste, pulsation, mouvement. D'où l'outil « Tape la pulsation » de l'étape ①.</p>
+      <h3>Le vocabulaire travaillé</h3>
+      <div class="vocab" style="margin-bottom:.6rem">
+        <span>timbre <em>(quel instrument ?)</em></span><span>tempo <em>lent / modéré / rapide</em></span><span>accélération / ralenti</span><span>pulsation</span>
+        <span>nuances <em>fort / doux</em></span><span>crescendo / decrescendo</span><span>aigu / grave</span><span>mélodie / accompagnement</span><span>répétition</span><span>familles d'instruments</span>
+      </div>
+      <h3>Niveaux</h3>
+      <p><b>CE1 et CE2.</b> Différenciation possible : en CE1, on se limite aux couples simples (lent/rapide, fort/doux, une famille d'instruments). En CE2, on exige le mot précis (<i>crescendo</i>, <i>pizzicato</i>, <i>pulsation</i>, le nom exact de l'instrument) et on fait justifier la réponse (« j'entends que… parce que… »).</p>
+      <h3>Pour aller plus loin</h3>
+      <p>Ressources citées par Éduscol : le site <b>Musique Prim</b> (réseau Canopé) et les ressources de la <b>Philharmonie de Paris</b> via Éduthèque.</p>
+      <h3>⚠️ Connexion Internet</h3>
+      <p>Les enregistrements sont lus depuis <b>Wikimedia Commons</b> (enregistrements libres de droits ou sous licence libre) : l'appli s'ouvre hors connexion, mais la musique a besoin d'Internet. Sans réseau, utilisez « Jouer une musique de l'ordinateur » dans l'onglet Retour au calme.</p>
+    </div>
+    <div class="carte">
+      <h3>🎵 Crédits des enregistrements</h3>
+      <div style="overflow-x:auto"><table class="credits" id="credits"></table></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ ÉCRAN DE NUIT ============ -->
+<div id="nuit" role="dialog" aria-modal="true" aria-label="Retour au calme">
+  <div class="titre" id="nTitre"></div>
+  <div class="compo" id="nCompo"></div>
+  <div class="souffle-zone">
+    <div class="souffle" id="nSouffle"></div>
+    <div class="souffle-texte" id="nTexte">Inspire…</div>
+  </div>
+  <div class="consigne" id="nConsigne">Pose ta tête, ferme les yeux et écoute.</div>
+  <div class="nbarre"><i id="nBarre"></i></div>
+  <div class="netat" id="nEtat"></div>
+  <div class="ncmd">
+    <button id="nPause">⏸ Pause</button>
+    <button id="nFermer">✖ Arrêter</button>
+  </div>
+</div>
+
+<script>
+/* ==================================================================
+   LES ŒUVRES
+   f : nom exact du fichier sur Wikimedia Commons
+   debut / duree : l'extrait (en secondes) joué en écoute active
+   mode : "calme" (retour au calme) ou "ecoute" (pleine d'énergie)
+   ================================================================== */
+const FAMILLES = {
+  cordes:      { e:"🎻", nom:"Les cordes frottées", jeu:"On frotte les cordes avec un archet (ou on les pince avec le doigt : c'est le pizzicato).", liste:"violon, alto, violoncelle, contrebasse", astuce:"Plus l'instrument est grand, plus le son est grave : la contrebasse est la plus grave." },
+  claviers:    { e:"🎹", nom:"Les claviers", jeu:"On appuie sur des touches. Dans le piano, des petits marteaux frappent des cordes ; dans le célesta, ils frappent des lames de métal.", liste:"piano, célesta", astuce:"Le pianiste peut jouer la mélodie avec une main et l'accompagnement avec l'autre." },
+  bois:        { e:"🌬️", nom:"Les bois", jeu:"On souffle dedans. Ils s'appellent « bois » même si la flûte est souvent en métal !", liste:"flûte, hautbois, clarinette, basson", astuce:"Les bois imitent très bien les oiseaux et le vent." },
+  cuivres:     { e:"🎺", nom:"Les cuivres", jeu:"On souffle en faisant vibrer ses lèvres dans une embouchure.", liste:"trompette, cor, trombone, tuba", astuce:"Les cuivres sonnent fort et brillant : parfaits pour les fêtes et les moments puissants." },
+  percussions: { e:"🥁", nom:"Les percussions", jeu:"On frappe, on secoue ou on gratte l'instrument.", liste:"timbales, cymbales, triangle, xylophone, grosse caisse", astuce:"Les percussions marquent le rythme et font les effets : coups de tonnerre, surprises, squelettes qui claquent…" }
+};
+
+const OEUVRES = [
+  // ---------- CALMES ----------
+  { id:"clair", ico:"🌕", titre:"Clair de lune", compo:"Claude Debussy", pays:"France", annee:1890, de:"la Suite bergamasque", mode:"calme", instr:["claviers"], tempo:"lent", caractere:"doux et rêveur",
+    f:"Clair de lune (Claude Debussy) Suite bergamasque.ogg", debut:0, duree:180, interprete:"Laurens Goedhart (piano), 2011", licence:"Domaine public",
+    anecdote:"Debussy a donné à ce morceau le nom d'un poème de Paul Verlaine. On imagine la lumière de la lune qui brille sur l'eau.",
+    questions:[ {q:"Quel instrument entends-tu ?", c:["le piano","le violon","la trompette"], b:0, ex:"C'est un piano seul."},
+                {q:"La musique est plutôt…", c:["douce","forte"], b:0, ex:"Elle est jouée très doucement : on dit « piano » ou « pianissimo »."} ] },
+  { id:"gymno", ico:"🕊️", titre:"Gymnopédie n° 1", compo:"Erik Satie", pays:"France", annee:1888, de:"les Trois Gymnopédies", mode:"calme", instr:["claviers"], tempo:"lent", caractere:"calme et un peu triste",
+    f:"Satie Gymnopèdie n.1 DariaBaiocchi.wav", debut:0, duree:191, interprete:"Daria Baiocchi (piano), 2021", licence:"CC BY-SA 4.0",
+    anecdote:"Sur la partition, Satie a écrit : « Lent et douloureux ». La main gauche se balance tranquillement, comme un bateau sur l'eau.",
+    questions:[ {q:"Le tempo est…", c:["lent","rapide"], b:0, ex:"Le tempo est lent : la musique avance tout doucement."},
+                {q:"Est-ce que la musique change beaucoup ?", c:["non, elle se répète tranquillement","oui, elle change tout le temps"], b:0, ex:"Le même balancement revient du début à la fin."} ] },
+  { id:"cygne", ico:"🦢", titre:"Le Cygne", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"calme", instr:["cordes","claviers"], tempo:"lent", caractere:"doux et gracieux",
+    f:"20091104 Alisa Weilerstein and Jason Yoder - Saint Saëns' The Swan.ogg", debut:0, duree:176, interprete:"Alisa Weilerstein (violoncelle) et Jason Yoder (piano), 2009", licence:"Domaine public",
+    anecdote:"Saint-Saëns a interdit qu'on publie le Carnaval des animaux de son vivant… sauf Le Cygne, qu'il aimait beaucoup !",
+    questions:[ {q:"Quel instrument chante la mélodie du cygne ?", c:["le violoncelle","la flûte","le tambour"], b:0, ex:"C'est le violoncelle, une grande corde frottée au son chaud."},
+                {q:"Que fait le piano ?", c:["il fait onduler l'eau","il joue très fort"], b:0, ex:"Le piano joue des notes qui ondulent, comme l'eau sur laquelle glisse le cygne."} ] },
+  { id:"aquarium", ico:"🐠", titre:"Aquarium", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"calme", instr:["claviers","cordes","bois"], tempo:"modéré", caractere:"mystérieux",
+    f:"Saint-Saens - The Carnival of the Animals - 07 Aquarium.ogg", debut:0, duree:148, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"Les petites notes qui brillent font penser aux reflets de la lumière dans l'eau et aux poissons qui glissent.",
+    questions:[ {q:"À quoi te fait penser cette musique ?", c:["des poissons dans l'eau","un lion qui rugit","une fanfare"], b:0, ex:"Le titre est « Aquarium » : on imagine l'eau et les poissons."},
+                {q:"La musique est…", c:["mystérieuse et douce","joyeuse et très forte"], b:0, ex:"Elle est douce et un peu mystérieuse, comme sous l'eau."} ] },
+  { id:"hiver", ico:"🔥", titre:"L'Hiver (2ᵉ mouvement)", compo:"Antonio Vivaldi", pays:"Italie", annee:1725, de:"les Quatre Saisons", mode:"calme", instr:["cordes"], tempo:"lent", caractere:"paisible",
+    f:"11 - Vivaldi Winter mvt 2 Largo - John Harrison violin.ogg", debut:0, duree:132, interprete:"John Harrison (violon) et ensemble", licence:"CC BY-SA 4.0",
+    anecdote:"Vivaldi a écrit un petit poème pour chaque saison. Ici, on est au chaud près du feu pendant que la pluie tombe dehors.",
+    questions:[ {q:"Les violons de l'accompagnement pincent leurs cordes (pizzicato). À quoi cela fait penser ?", c:["à la pluie qui tombe","au tonnerre"], b:0, ex:"Les petites notes pincées, ce sont les gouttes de pluie."},
+                {q:"Le violon soliste joue…", c:["une mélodie lente et chantante","des notes très rapides"], b:0, ex:"Il chante une mélodie lente, bien au chaud."} ] },
+  { id:"printempsLargo", ico:"🐑", titre:"Le Printemps (2ᵉ mouvement)", compo:"Antonio Vivaldi", pays:"Italie", annee:1725, de:"les Quatre Saisons", mode:"calme", instr:["cordes"], tempo:"lent", caractere:"calme",
+    f:"Vivaldi - Four Seasons 1 Spring mvt 2 Largo - John Harrison violin.oga", debut:0, duree:172, interprete:"John Harrison (violon) et ensemble", licence:"CC BY-SA 4.0",
+    anecdote:"Dans le poème de Vivaldi, un berger dort dans un pré et son chien aboie : écoute la note répétée, grave et régulière… c'est le chien !",
+    questions:[ {q:"Le berger dort. La musique est…", c:["calme","agitée"], b:0, ex:"Elle est calme et lente, comme le sommeil du berger."},
+                {q:"Quel instrument joue la mélodie ?", c:["le violon","le piano","la trompette"], b:0, ex:"C'est le violon soliste."} ] },
+  { id:"air", ico:"🕯️", titre:"Air", compo:"Jean-Sébastien Bach", pays:"Allemagne", annee:1730, de:"la Suite pour orchestre n° 3", mode:"calme", instr:["cordes"], tempo:"lent", caractere:"paisible et majestueux",
+    f:"Air - Air Force Strings - United States Air Force Band.mp3", debut:0, duree:183, interprete:"Air Force Strings, United States Air Force Band", licence:"Domaine public",
+    anecdote:"Bach a eu 20 enfants ! Presque 300 ans plus tard, on joue encore cette mélodie dans le monde entier.",
+    questions:[ {q:"Le tempo est…", c:["lent","rapide"], b:0, ex:"Le tempo est lent ; en bas, les basses marchent tranquillement à chaque temps."},
+                {q:"Qui joue ?", c:["un orchestre à cordes","un piano seul","une fanfare"], b:0, ex:"Ce sont des cordes : violons, altos, violoncelles, contrebasses."} ] },
+  { id:"matin", ico:"🌅", titre:"Au matin", compo:"Edvard Grieg", pays:"Norvège", annee:1875, de:"Peer Gynt", mode:"calme", instr:["bois","cordes","cuivres"], tempo:"modéré", caractere:"lumineux",
+    f:"Musopen - Morning.ogg", debut:0, duree:180, interprete:"Musopen Symphony Orchestra (Orchestre symphonique national tchèque)", licence:"Domaine public",
+    anecdote:"Grieg a écrit cette musique pour une pièce de théâtre. Elle raconte le lever du soleil : la flûte et le hautbois se répondent, puis tout l'orchestre s'illumine.",
+    questions:[ {q:"Quel instrument commence la mélodie ?", c:["la flûte","la trompette","le tambour"], b:0, ex:"C'est la flûte, puis le hautbois lui répond."},
+                {q:"Ensuite, la musique devient…", c:["de plus en plus forte, comme le soleil qui monte","de plus en plus douce, jusqu'au silence"], b:0, ex:"Elle grandit jusqu'à un moment très fort : c'est un crescendo."} ] },
+  { id:"reverieS", ico:"💭", titre:"Rêverie", compo:"Robert Schumann", pays:"Allemagne", annee:1838, de:"les Scènes d'enfants", mode:"calme", instr:["claviers"], tempo:"lent", caractere:"rêveur",
+    f:"Robert Schumann - scenes from childhood, op. 15 - vii. dreaming.ogg", debut:0, duree:180, interprete:"Enregistrement Musopen", licence:"Domaine public",
+    anecdote:"Schumann a écrit 13 petits morceaux de piano pour se souvenir de son enfance. Celui-ci s'appelle « Rêverie » (Träumerei en allemand).",
+    questions:[ {q:"Quel instrument entends-tu ?", c:["le piano","la guitare","le violon"], b:0, ex:"C'est un piano seul."},
+                {q:"Cette musique est…", c:["rêveuse","en colère"], b:0, ex:"Elle est rêveuse : le titre est « Rêverie »."} ] },
+  { id:"nocturne", ico:"🌃", titre:"Nocturne n° 2", compo:"Frédéric Chopin", pays:"Pologne", annee:1832, de:"les Nocturnes, opus 9", mode:"calme", instr:["claviers"], tempo:"lent", caractere:"doux et chantant",
+    f:"Chopin Nocturne No. 2 in E Flat Major, Op. 9.ogg", debut:0, duree:180, interprete:"Peter Johnston (piano)", licence:"CC0",
+    anecdote:"Chopin est né en Pologne et a vécu à Paris. Il a écrit presque uniquement pour le piano.",
+    questions:[ {q:"Un « nocturne », c'est une musique…", c:["de la nuit","du matin","de la fête"], b:0, ex:"Nocturne vient de « nuit »."},
+                {q:"La mélodie est jouée par…", c:["la main droite du pianiste","un violon"], b:0, ex:"La main droite chante la mélodie, la main gauche accompagne."} ] },
+  { id:"reverieD", ico:"☁️", titre:"Rêverie", compo:"Claude Debussy", pays:"France", annee:1890, de:"une pièce pour piano", mode:"calme", instr:["claviers"], tempo:"lent", caractere:"rêveur",
+    f:"Reverie.ogg", debut:0, duree:180, interprete:"Interprète non indiqué", licence:"Domaine public",
+    anecdote:"Debussy l'a écrite à 28 ans. Plus tard, il trouvait que ce n'était pas une œuvre importante… mais le public l'adore !",
+    questions:[ {q:"Cette musique donne envie de…", c:["rêver tranquillement","sauter partout"], b:0, ex:"Elle est douce et lente : elle fait rêver."},
+                {q:"On entend…", c:["un piano seul","un grand orchestre"], b:0, ex:"C'est un piano seul."} ] },
+  { id:"romance", ico:"🌙", titre:"Romance", compo:"Wolfgang Amadeus Mozart", pays:"Autriche", annee:1787, de:"Une petite musique de nuit", mode:"calme", instr:["cordes"], tempo:"modéré", caractere:"doux et chantant",
+    f:"Mozart - Serenade No. 13 for strings in G major, K. 525 - Romanze.ogg", debut:0, duree:180, interprete:"Enregistrement Musopen", licence:"Domaine public",
+    anecdote:"Mozart a commencé à composer à 5 ans ! « Une petite musique de nuit » est une sérénade : une musique pour la soirée.",
+    questions:[ {q:"La musique est…", c:["douce et chantante","très agitée"], b:0, ex:"C'est une romance : une mélodie douce qui chante."},
+                {q:"Qui joue ?", c:["des instruments à cordes","des tambours"], b:0, ex:"Ce sont des cordes frottées."} ] },
+  { id:"coucou", ico:"🐦", titre:"Le Coucou au fond des bois", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"calme", instr:["bois","claviers"], tempo:"lent", caractere:"calme et mystérieux",
+    f:"Saint-Saens - The Carnival of the Animals - 09 Le Coucou au fond des bois.ogg", debut:0, duree:134, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"La clarinette répète toujours les deux mêmes notes, cachée « au fond des bois », pendant que les pianos jouent des accords très doux.",
+    questions:[ {q:"Combien de notes chante le coucou ?", c:["2","5","10"], b:0, ex:"Deux notes : cou-cou !"},
+                {q:"Quel instrument fait le coucou ?", c:["la clarinette","le violon","le piano"], b:0, ex:"C'est la clarinette, un instrument de la famille des bois."} ] },
+
+  // ---------- PLEINES D'ÉNERGIE ----------
+  { id:"printemps", ico:"🌸", titre:"Le Printemps (1ᵉʳ mouvement)", compo:"Antonio Vivaldi", pays:"Italie", annee:1725, de:"les Quatre Saisons", mode:"ecoute", instr:["cordes"], tempo:"rapide", caractere:"joyeux",
+    f:"Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga", debut:0, duree:180, interprete:"John Harrison (violon) et ensemble", licence:"CC BY-SA 4.0",
+    anecdote:"Vivaldi était prêtre et professeur de violon à Venise. Écoute : les oiseaux chantent, le ruisseau coule, puis l'orage gronde !",
+    questions:[ {q:"Après le début, les violons imitent…", c:["des oiseaux qui chantent","un éléphant qui marche"], b:0, ex:"Les trilles aigus des violons, ce sont les chants d'oiseaux."},
+                {q:"Le caractère de la musique est…", c:["joyeux","triste"], b:0, ex:"C'est le printemps : la musique est joyeuse."} ] },
+  { id:"antre", ico:"⛰️", titre:"Dans l'antre du roi de la montagne", compo:"Edvard Grieg", pays:"Norvège", annee:1875, de:"Peer Gynt", mode:"ecoute", instr:["cordes","bois","cuivres","percussions"], tempo:"de plus en plus rapide", caractere:"inquiétant",
+    f:"Musopen - In the Hall Of The Mountain King.ogg", debut:0, duree:154, interprete:"Musopen Symphony Orchestra (Orchestre symphonique national tchèque)", licence:"Domaine public",
+    anecdote:"Peer Gynt entre dans la grotte du roi des trolls. La même petite mélodie revient sans arrêt, de plus en plus vite et de plus en plus fort : les trolls le poursuivent !",
+    questions:[ {q:"La musique va…", c:["de plus en plus vite","de plus en plus lentement"], b:0, ex:"Elle accélère : c'est une accélération (accelerando)."},
+                {q:"Elle devient aussi…", c:["de plus en plus forte","de plus en plus douce"], b:0, ex:"Elle devient de plus en plus forte : c'est un crescendo."} ] },
+  { id:"bourdon", ico:"🐝", titre:"Le Vol du bourdon", compo:"Nikolaï Rimski-Korsakov", pays:"Russie", annee:1900, de:"l'opéra Le Conte du tsar Saltane", mode:"ecoute", instr:["cordes"], tempo:"très rapide", caractere:"agité",
+    f:"Flight of the Bumblebee - Strolling Strings - United States Air Force Band.mp3", debut:0, duree:82, interprete:"Strolling Strings, United States Air Force Band", licence:"Domaine public",
+    anecdote:"Dans un opéra, un prince est transformé en bourdon pour voler… et piquer ses ennemis ! Les musiciens jouent très vite, sans s'arrêter.",
+    questions:[ {q:"Le tempo est…", c:["très rapide","très lent"], b:0, ex:"C'est l'un des morceaux les plus rapides !"},
+                {q:"La musique imite…", c:["un insecte qui vole","un cheval au galop"], b:0, ex:"Les notes qui tournent sans arrêt, c'est le bourdonnement de l'insecte."} ] },
+  { id:"lion", ico:"🦁", titre:"Marche royale du lion", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"ecoute", instr:["claviers","cordes"], tempo:"modéré", caractere:"fier",
+    f:"Saint-Saens - The Carnival of the Animals - 01 Introduction et marche royale du lion.ogg", debut:0, duree:135, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"Le lion est le roi des animaux : il entre en marchant fièrement. Écoute les notes graves qui montent et descendent : il rugit !",
+    questions:[ {q:"C'est…", c:["une marche","une berceuse"], b:0, ex:"On pourrait marcher dessus : c'est une marche."},
+                {q:"Les rugissements sont joués par des notes…", c:["graves","aiguës"], b:0, ex:"Les cordes graves et les pianos font monter et descendre des notes graves : grrr !"} ] },
+  { id:"elephant", ico:"🐘", titre:"L'Éléphant", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"ecoute", instr:["cordes","claviers"], tempo:"modéré", caractere:"drôle",
+    f:"Saint-Saens - The Carnival of the Animals - 05 L'Éléphant.ogg", debut:0, duree:87, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"La contrebasse, la plus grande des cordes, danse une valse. Un éléphant qui danse, c'est drôle !",
+    questions:[ {q:"Quel instrument joue l'éléphant ?", c:["la contrebasse","le violon","la flûte"], b:0, ex:"C'est la contrebasse, le plus grave des instruments à cordes."},
+                {q:"Les notes de l'éléphant sont…", c:["graves","aiguës"], b:0, ex:"Graves et lourdes, comme un gros animal."} ] },
+  { id:"tortues", ico:"🐢", titre:"Tortues", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"ecoute", instr:["cordes","claviers"], tempo:"très lent", caractere:"drôle",
+    f:"Saint-Saens - The Carnival of the Animals - 04 Tortues.ogg", debut:0, duree:123, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"Saint-Saëns a pris le célèbre French cancan d'Offenbach, une danse très rapide… et l'a fait jouer tout lentement, à la vitesse des tortues !",
+    questions:[ {q:"Le tempo est…", c:["très lent","très rapide"], b:0, ex:"Très lent, comme une tortue."},
+                {q:"Cette mélodie est d'habitude une danse très rapide. Laquelle ?", c:["le French cancan","Frère Jacques"], b:0, ex:"C'est le French cancan d'Offenbach… au ralenti !"} ] },
+  { id:"fossiles", ico:"🦴", titre:"Fossiles", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"ecoute", instr:["percussions","claviers","cordes"], tempo:"rapide", caractere:"drôle",
+    f:"Saint-Saens - The Carnival of the Animals - 12 Fossiles.ogg", debut:0, duree:76, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"Les fossiles sont des squelettes très anciens. Saint-Saëns y cache des chansons connues, comme « Ah ! vous dirai-je maman » et « Au clair de la lune ».",
+    questions:[ {q:"Quel instrument imite les os qui s'entrechoquent ?", c:["le xylophone","la contrebasse","la harpe"], b:0, ex:"Le xylophone : on frappe des lames de bois avec des baguettes."},
+                {q:"On entend une chanson connue :", c:["Ah ! vous dirai-je maman","Frère Jacques"], b:0, ex:"C'est « Ah ! vous dirai-je maman » (la mélodie de « Brille, brille petite étoile »)."} ] },
+  { id:"voliere", ico:"🦜", titre:"Volière", compo:"Camille Saint-Saëns", pays:"France", annee:1886, de:"le Carnaval des animaux", carnaval:true, mode:"ecoute", instr:["bois","cordes","claviers"], tempo:"rapide", caractere:"léger",
+    f:"Saint-Saens - The Carnival of the Animals - 10 Volière.ogg", debut:0, duree:67, interprete:"Neal et Nancy O'Doan (pianos), Seattle Youth Symphony, dir. Vilem Sokol", licence:"CC BY-SA 2.0",
+    anecdote:"Une volière, c'est une grande cage pleine d'oiseaux. Les cordes frémissent comme des ailes et la flûte gazouille.",
+    questions:[ {q:"Quel instrument imite les oiseaux ?", c:["la flûte","la contrebasse","le tambour"], b:0, ex:"La flûte, très aiguë et agile."},
+                {q:"Le tempo est…", c:["rapide","lent"], b:0, ex:"Rapide : les oiseaux volettent partout."} ] },
+  { id:"nachtmusik", ico:"🎻", titre:"Une petite musique de nuit (1ᵉʳ mouvement)", compo:"Wolfgang Amadeus Mozart", pays:"Autriche", annee:1787, de:"la Sérénade n° 13", mode:"ecoute", instr:["cordes"], tempo:"rapide", caractere:"joyeux et énergique",
+    f:"Mozart K525 Serenade in G Major 1 - Allegro.ogg", debut:0, duree:180, interprete:"Enregistrement Musopen", licence:"Domaine public",
+    anecdote:"C'est l'une des musiques les plus connues au monde. Au début, tous les instruments jouent ensemble la même mélodie qui monte comme une fusée !",
+    questions:[ {q:"Le début est…", c:["joyeux et énergique","triste et lent"], b:0, ex:"Il est plein d'énergie : c'est un Allegro (rapide et joyeux)."},
+                {q:"Qui joue ?", c:["des cordes","une fanfare"], b:0, ex:"Violons, altos, violoncelles et contrebasses."} ] },
+  { id:"carmen", ico:"💃", titre:"Prélude de Carmen", compo:"Georges Bizet", pays:"France", annee:1875, de:"l'opéra Carmen", mode:"ecoute", instr:["cuivres","percussions","cordes","bois"], tempo:"rapide", caractere:"joyeux comme une fête",
+    f:"Carmen - Prelude to Act 1.ogg", debut:0, duree:125, interprete:"Enregistrement Musopen", licence:"CC0",
+    anecdote:"Carmen est un opéra qui se passe en Espagne, à Séville. Avant le début de l'histoire, l'orchestre joue la fête et la marche du toréador.",
+    questions:[ {q:"Quel instrument frappe fort dès le début ?", c:["les cymbales","la flûte","le piano"], b:0, ex:"Les cymbales, de la famille des percussions."},
+                {q:"Le caractère du début est…", c:["joyeux comme une fête","endormi"], b:0, ex:"C'est une fête !"} ] },
+  { id:"saba", ico:"👑", titre:"L'Arrivée de la reine de Saba", compo:"Georg Friedrich Haendel", pays:"Allemagne (vit à Londres)", annee:1749, de:"l'oratorio Salomon", mode:"ecoute", instr:["cordes","bois"], tempo:"rapide", caractere:"joyeux et pressé",
+    f:"Handel - Arrival of the Queen of Sheba.ogg", debut:0, duree:180, interprete:"Advent Chamber Orchestra, 2006", licence:"CC BY-SA 2.0",
+    anecdote:"Haendel était allemand mais il a vécu à Londres. Une reine arrive pour rendre visite au roi Salomon : c'est joyeux et pressé !",
+    questions:[ {q:"Le tempo est…", c:["rapide","lent"], b:0, ex:"Rapide : la reine arrive vite !"},
+                {q:"Deux instruments à vent se répondent comme dans une conversation. Ce sont…", c:["les hautbois","les tambours"], b:0, ex:"Les hautbois, de la famille des bois, dialoguent avec les cordes."} ] },
+  { id:"surprise", ico:"😲", titre:"Symphonie « La Surprise » (2ᵉ mouvement)", compo:"Joseph Haydn", pays:"Autriche", annee:1791, de:"la Symphonie n° 94", mode:"ecoute", instr:["cordes","bois","cuivres","percussions"], tempo:"modéré", caractere:"calme… puis surprenant !",
+    f:"Haydn; Symphony No. 94 \"Surprise\", 2. Andante.ogg", debut:0, duree:150, interprete:"Boston Symphony Orchestra, dir. Serge Koussevitzky", licence:"Domaine public",
+    consigne:"Lève la main au moment de la surprise !",
+    anecdote:"On raconte que Haydn voulait réveiller les spectateurs qui s'endormaient au concert : après une mélodie toute douce… BOUM !",
+    questions:[ {q:"Que se passe-t-il au moment de la surprise ?", c:["un accord très fort","un très long silence"], b:0, ex:"Tout l'orchestre joue un accord très fort, avec les timbales."},
+                {q:"Juste avant la surprise, la musique est…", c:["très douce","très forte"], b:0, ex:"La mélodie est répétée tout doucement… pour mieux nous surprendre."} ] },
+  { id:"beethoven", ico:"⚡", titre:"Symphonie n° 5 (début)", compo:"Ludwig van Beethoven", pays:"Allemagne", annee:1808, de:"la Symphonie n° 5", mode:"ecoute", instr:["cordes","bois","cuivres"], tempo:"rapide", caractere:"puissant et inquiétant",
+    f:"Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg", debut:0, duree:150, interprete:"Enregistrement Musopen", licence:"Domaine public",
+    anecdote:"Ta-ta-ta-taaa ! Ces 4 notes sont parmi les plus célèbres de la musique. Beethoven devenait sourd quand il a composé cette symphonie.",
+    questions:[ {q:"Combien de notes y a-t-il dans le motif du début ?", c:["4","2","10"], b:0, ex:"Ta-ta-ta-taaa : 4 notes."},
+                {q:"Ce début est…", c:["puissant et inquiétant","doux et calme"], b:0, ex:"Il est fort et inquiétant."} ] },
+  { id:"danube", ico:"💙", titre:"Le Beau Danube bleu", compo:"Johann Strauss fils", pays:"Autriche", annee:1867, de:"une valse pour orchestre", mode:"ecoute", instr:["cordes","cuivres","bois"], tempo:"modéré", caractere:"dansant",
+    f:"Strauss, An der schönen blauen Donau.ogg", debut:0, duree:178, interprete:"Enregistrement Musopen (European Archive)", licence:"CC0",
+    anecdote:"Le Danube est un grand fleuve qui traverse Vienne, en Autriche. Chaque 1ᵉʳ janvier, cette valse est jouée au grand concert du Nouvel An de Vienne.",
+    questions:[ {q:"C'est une valse : on compte…", c:["1-2-3, 1-2-3","1-2, 1-2"], b:0, ex:"Une valse se danse à 3 temps."},
+                {q:"Cette musique donne envie de…", c:["danser","dormir"], b:0, ex:"C'est une danse !"} ] },
+  { id:"moldau", ico:"🏞️", titre:"La Moldau (début)", compo:"Bedřich Smetana", pays:"Bohême (Tchéquie)", annee:1874, de:"Ma patrie", mode:"ecoute", instr:["bois","cordes","cuivres"], tempo:"modéré", caractere:"comme une rivière qui coule",
+    f:"Smetana, Má vlast - Vltava - The Moldau.ogg", debut:0, duree:180, interprete:"Musopen Symphony Orchestra", licence:"CC0",
+    anecdote:"La Moldau est la rivière qui traverse Prague. Elle naît de deux petites sources, puis devient un grand fleuve. Smetana était devenu sourd quand il l'a composée.",
+    questions:[ {q:"Au début, deux instruments imitent deux petites sources. Ce sont…", c:["deux flûtes","deux tambours"], b:0, ex:"Deux flûtes : l'eau coule, toute fine."},
+                {q:"La rivière grandit : la musique devient…", c:["plus forte, avec plus d'instruments","plus douce, avec moins d'instruments"], b:0, ex:"Les instruments s'ajoutent : la rivière devient un fleuve."} ] },
+  { id:"fee", ico:"🧚", titre:"Danse de la fée Dragée", compo:"Piotr Ilitch Tchaïkovski", pays:"Russie", annee:1892, de:"le ballet Casse-Noisette", mode:"ecoute", instr:["claviers","bois","cordes"], tempo:"modéré", caractere:"léger et mystérieux",
+    f:"Tchaikovsky - Dance of the Sugar Plum Fairy - The Nutcracker.ogg", debut:0, duree:108, interprete:"Free Classical Music on YouTube", licence:"CC BY 3.0",
+    anecdote:"Tchaïkovski a découvert à Paris un nouvel instrument, le célesta. Il l'a gardé secret pour être le premier à l'utiliser dans son ballet Casse-Noisette !",
+    questions:[ {q:"Quel instrument fait ces notes qui tintent comme des clochettes ?", c:["le célesta","la trompette","la contrebasse"], b:0, ex:"Le célesta : un clavier dont les marteaux frappent des lames de métal."},
+                {q:"La musique est…", c:["légère et mystérieuse","lourde et bruyante"], b:0, ex:"Elle est légère, comme une fée sur la pointe des pieds."} ] },
+];
+
+const EMOTIONS = [ ["😊","joyeux"],["😌","calme"],["🌙","rêveur"],["😢","triste"],["😨","inquiétant"],["⚡","énergique"],["😂","drôle"] ];
+
+/* ==================================================================
+   URL des enregistrements (Wikimedia Commons, version mp3 lue partout)
+   ================================================================== */
+const URLS = {
+ "Clair de lune (Claude Debussy) Suite bergamasque.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg.mp3",
+ "Satie Gymnopèdie n.1 DariaBaiocchi.wav": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/aa/Satie_Gymnop%C3%A8die_n.1_DariaBaiocchi.wav/Satie_Gymnop%C3%A8die_n.1_DariaBaiocchi.wav.mp3",
+ "20091104 Alisa Weilerstein and Jason Yoder - Saint Saëns' The Swan.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2a/20091104_Alisa_Weilerstein_and_Jason_Yoder_-_Saint_Sa%C3%ABns%27_The_Swan.ogg/20091104_Alisa_Weilerstein_and_Jason_Yoder_-_Saint_Sa%C3%ABns%27_The_Swan.ogg.mp3",
+ "Saint-Saens - The Carnival of the Animals - 07 Aquarium.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c2/Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg.mp3",
+ "11 - Vivaldi Winter mvt 2 Largo - John Harrison violin.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b1/11_-_Vivaldi_Winter_mvt_2_Largo_-_John_Harrison_violin.ogg/11_-_Vivaldi_Winter_mvt_2_Largo_-_John_Harrison_violin.ogg.mp3",
+ "Vivaldi - Four Seasons 1 Spring mvt 2 Largo - John Harrison violin.oga": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9f/Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga/Vivaldi_-_Four_Seasons_1_Spring_mvt_2_Largo_-_John_Harrison_violin.oga.mp3",
+ "Air - Air Force Strings - United States Air Force Band.mp3": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3",
+ "Musopen - Morning.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Musopen_-_Morning.ogg/Musopen_-_Morning.ogg.mp3",
+ "Robert Schumann - scenes from childhood, op. 15 - vii. dreaming.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/06/Robert_Schumann_-_scenes_from_childhood%2C_op._15_-_vii._dreaming.ogg/Robert_Schumann_-_scenes_from_childhood%2C_op._15_-_vii._dreaming.ogg.mp3",
+ "Chopin Nocturne No. 2 in E Flat Major, Op. 9.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg.mp3",
+ "Reverie.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/53/Reverie.ogg/Reverie.ogg.mp3",
+ "Mozart - Serenade No. 13 for strings in G major, K. 525 - Romanze.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/40/Mozart_-_Serenade_No._13_for_strings_in_G_major%2C_K._525_-_Romanze.ogg/Mozart_-_Serenade_No._13_for_strings_in_G_major%2C_K._525_-_Romanze.ogg.mp3",
+ "Saint-Saens - The Carnival of the Animals - 09 Le Coucou au fond des bois.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b3/Saint-Saens_-_The_Carnival_of_the_Animals_-_09_Le_Coucou_au_fond_des_bois.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_09_Le_Coucou_au_fond_des_bois.ogg.mp3",
+ "Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/ff/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga/Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga.mp3",
+ "Musopen - In the Hall Of The Mountain King.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg.mp3",
+ "Flight of the Bumblebee - Strolling Strings - United States Air Force Band.mp3": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Flight_of_the_Bumblebee_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3",
+ "Saint-Saens - The Carnival of the Animals - 01 Introduction et marche royale du lion.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5f/Saint-Saens_-_The_Carnival_of_the_Animals_-_01_Introduction_et_marche_royale_du_lion.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_01_Introduction_et_marche_royale_du_lion.ogg.mp3",
+ "Saint-Saens - The Carnival of the Animals - 05 L'Éléphant.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Saint-Saens_-_The_Carnival_of_the_Animals_-_05_L%27%C3%89l%C3%A9phant.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_05_L%27%C3%89l%C3%A9phant.ogg.mp3",
+ "Saint-Saens - The Carnival of the Animals - 04 Tortues.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/21/Saint-Saens_-_The_Carnival_of_the_Animals_-_04_Tortues.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_04_Tortues.ogg.mp3",
+ "Saint-Saens - The Carnival of the Animals - 12 Fossiles.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cd/Saint-Saens_-_The_Carnival_of_the_Animals_-_12_Fossiles.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_12_Fossiles.ogg.mp3",
+ "Saint-Saens - The Carnival of the Animals - 10 Volière.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/87/Saint-Saens_-_The_Carnival_of_the_Animals_-_10_Voli%C3%A8re.ogg/Saint-Saens_-_The_Carnival_of_the_Animals_-_10_Voli%C3%A8re.ogg.mp3",
+ "Mozart K525 Serenade in G Major 1 - Allegro.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/68/Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg/Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg.mp3",
+ "Carmen - Prelude to Act 1.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9f/Carmen_-_Prelude_to_Act_1.ogg/Carmen_-_Prelude_to_Act_1.ogg.mp3",
+ "Handel - Arrival of the Queen of Sheba.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2d/Handel_-_Arrival_of_the_Queen_of_Sheba.ogg/Handel_-_Arrival_of_the_Queen_of_Sheba.ogg.mp3",
+ "Haydn; Symphony No. 94 \"Surprise\", 2. Andante.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/42/Haydn%3B_Symphony_No._94_%22Surprise%22%2C_2._Andante.ogg/Haydn%3B_Symphony_No._94_%22Surprise%22%2C_2._Andante.ogg.mp3",
+ "Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e6/Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor%2C_op._67_-_i._allegro_con_brio.ogg/Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor%2C_op._67_-_i._allegro_con_brio.ogg.mp3",
+ "Strauss, An der schönen blauen Donau.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/91/Strauss%2C_An_der_sch%C3%B6nen_blauen_Donau.ogg/Strauss%2C_An_der_sch%C3%B6nen_blauen_Donau.ogg.mp3",
+ "Smetana, Má vlast - Vltava - The Moldau.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/39/Smetana%2C_M%C3%A1_vlast_-_Vltava_-_The_Moldau.ogg/Smetana%2C_M%C3%A1_vlast_-_Vltava_-_The_Moldau.ogg.mp3",
+ "Tchaikovsky - Dance of the Sugar Plum Fairy - The Nutcracker.ogg": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9d/Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg/Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg.mp3"
+};
+function urlAudio(o){ return URLS[o.f]; }
+function pageCommons(o){ return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(o.f.replace(/ /g,"_")); }
+
+/* ==================================================================
+   MÉMOIRE (carnet, émotions, réglages)
+   ================================================================== */
+const CLE = "musique-ecoute";
+let memo = { vus:{}, emo:{}, coeurs:{}, duree:180, respi:1, record:0 };
+try { const m = localStorage.getItem(CLE); if (m) Object.assign(memo, JSON.parse(m)); } catch(e) {}
+function sauver(){ try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch(e) {} }
+function marquerVu(o){ if (!o || !o.id) return; memo.vus[o.id] = new Date().toLocaleDateString("fr-FR"); sauver(); }
+
+const $ = s => document.querySelector(s);
+const echap = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const parId = id => OEUVRES.find(o => o.id === id);
+const melanger = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ==================================================================
+   LECTEUR (un seul pour toute l'appli)
+   ================================================================== */
+const Lecteur = (() => {
+  const audio = new Audio();
+  audio.preload = "auto";
+  let debut = 0, fin = 0, enFondu = false, fondu = null, cb = {}, actif = false, src = "";
+  const FONDU_FIN = 6;
+
+  function rampe(vers, ms, ensuite){
+    clearInterval(fondu);
+    const depart = audio.volume, t0 = performance.now();
+    fondu = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      try { audio.volume = Math.max(0, Math.min(1, depart + (vers - depart) * k)); } catch(e) {}
+      if (k >= 1) { clearInterval(fondu); if (ensuite) ensuite(); }
+    }, 50);
+  }
+  function terminer(complet){
+    actif = false; enFondu = false; clearInterval(fondu);
+    audio.pause();
+    if (cb.fin) cb.fin(complet);
+  }
+  audio.addEventListener("timeupdate", () => {
+    if (!actif) return;
+    const t = audio.currentTime;
+    if (cb.tic) cb.tic(t - debut, fin - debut);
+    if (!enFondu && fin - t <= FONDU_FIN && fin - debut > 20) { enFondu = true; rampe(0, (fin - t) * 1000); }
+    if (t >= fin) terminer(true);
+  });
+  audio.addEventListener("ended", () => { if (actif) terminer(true); });
+  audio.addEventListener("waiting", () => { if (actif && cb.etat) cb.etat("Chargement…"); });
+  audio.addEventListener("playing", () => { if (actif && cb.etat) cb.etat(""); });
+  audio.addEventListener("error", () => {
+    if (!actif) return;
+    actif = false;
+    if (cb.etat) cb.etat("La musique ne se charge pas. Vérifie la connexion Internet (les enregistrements viennent de Wikimedia Commons).", true);
+    if (cb.fin) cb.fin(false, true);
+  });
+
+  return {
+    jouer(url, opts){
+      clearInterval(fondu);
+      cb = opts || {};
+      actif = true; enFondu = false;
+      const d = opts.debut || 0;
+      const lancer = () => {
+        const total = isFinite(audio.duration) ? audio.duration : 99999;
+        debut = Math.min(d, Math.max(0, total - 5));
+        fin = opts.duree ? Math.min(debut + opts.duree, total) : total;
+        try { audio.currentTime = debut; } catch(e) {}
+        try { audio.volume = 0; } catch(e) {}
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => { if (cb.etat) cb.etat("Touche ▶ pour lancer la musique.", true); });
+        rampe(1, opts.fonduDebut === 0 ? 50 : 2500);
+      };
+      if (cb.etat) cb.etat("Chargement…");
+      if (src === url && audio.readyState >= 1) { lancer(); }
+      else {
+        src = url; audio.src = url;
+        audio.addEventListener("loadedmetadata", lancer, { once:true });
+        audio.load();
+      }
+    },
+    pause(){ if (!actif) return false; if (audio.paused) { audio.play(); return true; } audio.pause(); return false; },
+    estEnPause(){ return audio.paused; },
+    arreter(doux){
+      if (!actif) { audio.pause(); return; }
+      actif = false;
+      if (doux && !audio.paused) rampe(0, 1200, () => audio.pause()); else { clearInterval(fondu); audio.pause(); }
+    },
+    joue(){ return actif; }
+  };
+})();
+
+/* ==================================================================
+   ONGLETS
+   ================================================================== */
+const PAGES = ["calme","ecoute","instruments","frise","devine","carnet","maitre"];
+function ouvrirOnglet(nom){
+  document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.onglet === nom)));
+  PAGES.forEach(p => $("#p-" + p).classList.toggle("cache", p !== nom));
+  if (Lecteur.joue()) Lecteur.arreter(true);
+  if (nom === "ecoute") afficherListeEcoute();
+  if (nom === "instruments") afficherFamilles();
+  if (nom === "frise") afficherFrise();
+  if (nom === "devine") devineAccueil();
+  if (nom === "carnet") afficherCarnet();
+  if (nom === "maitre") afficherCredits();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+$("#onglets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ouvrirOnglet(b.dataset.onglet); });
+
+function carteOeuvre(o, action){
+  return `<button class="oeuvre ${o.mode}" data-id="${o.id}" data-action="${action}">
+    <span class="ico" aria-hidden="true">${o.ico}</span>
+    <span><b>${echap(o.titre)}</b><small>${echap(o.compo)} · ${fmt(o.duree)}</small></span>
+    ${memo.vus[o.id] ? '<span class="vu" title="Dans notre carnet">✓</span>' : ''}
+  </button>`;
+}
+
+/* ==================================================================
+   RETOUR AU CALME
+   ================================================================== */
+const CALMES = OEUVRES.filter(o => o.mode === "calme");
+function afficherCalme(){
+  $("#listeCalme").innerHTML = CALMES.map(o => carteOeuvre(o, "calme")).join("");
+  document.querySelectorAll("#durees .puce").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === memo.duree)));
+  document.querySelectorAll("#respi .puce").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === memo.respi)));
+}
+$("#durees").addEventListener("click", e => { const b = e.target.closest(".puce"); if (!b) return; memo.duree = +b.dataset.d; sauver(); afficherCalme(); });
+$("#respi").addEventListener("click", e => { const b = e.target.closest(".puce"); if (!b) return; memo.respi = +b.dataset.r; sauver(); afficherCalme(); });
+$("#listeCalme").addEventListener("click", e => { const b = e.target.closest(".oeuvre"); if (b) lancerNuit(parId(b.dataset.id)); });
+$("#duJour").addEventListener("click", () => {
+  const d = new Date(); const jour = Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5);
+  lancerNuit(CALMES[jour % CALMES.length]);
+});
+$("#hasard").addEventListener("click", () => lancerNuit(CALMES[Math.floor(Math.random()*CALMES.length)]));
+$("#fichierLocal").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  lancerNuit({ titre: f.name.replace(/\.[^.]+$/,""), compo:"Musique de l'ordinateur", url: URL.createObjectURL(f), local:true });
+  e.target.value = "";
+});
+
+/* Écran de nuit */
+let respiTimer = null, consigneTimer = null, oeuvreNuit = null;
+const CONSIGNES = ["Pose ta tête, ferme les yeux et écoute.","Respire lentement avec le cercle.","Écoute bien : quels instruments entends-tu ?","Ton corps est lourd et détendu.","Laisse la musique te raconter une histoire."];
+(function etoiles(){
+  const n = $("#nuit");
+  for (let i=0;i<45;i++){ const s=document.createElement("span"); s.className="etoile"; s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*100+"%"; s.style.animationDelay=(Math.random()*4)+"s"; if (Math.random()<.3){ s.style.width=s.style.height="2px"; } n.appendChild(s); }
+})();
+function lancerNuit(o){
+  if (!o) return;
+  oeuvreNuit = o;
+  const nuit = $("#nuit");
+  $("#nTitre").textContent = o.titre;
+  $("#nCompo").textContent = o.compo;
+  $("#nBarre").style.width = "0";
+  $("#nEtat").textContent = "";
+  $("#nPause").textContent = "⏸ Pause";
+  $("#nPause").classList.remove("cache");
+  const souffle = $("#nSouffle"), texte = $("#nTexte");
+  souffle.classList.toggle("stop", !memo.respi);
+  souffle.style.animation = "none"; void souffle.offsetWidth; souffle.style.animation = "";
+  clearInterval(respiTimer); clearInterval(consigneTimer);
+  if (memo.respi){
+    let phase = 0; texte.textContent = "Inspire…";
+    respiTimer = setInterval(() => { phase = (phase+1) % 2; texte.textContent = phase ? "Souffle…" : "Inspire…"; }, 5000);
+  } else texte.innerHTML = '<span class="lune">🌙</span>';
+  let ci = 0; $("#nConsigne").textContent = CONSIGNES[0];
+  consigneTimer = setInterval(() => { ci = (ci+1) % CONSIGNES.length; $("#nConsigne").textContent = CONSIGNES[ci]; }, 30000);
+  nuit.classList.add("ouvert");
+  $("#nFermer").focus();
+  const url = o.local ? o.url : urlAudio(o);
+  Lecteur.jouer(url, {
+    debut: o.local ? 0 : (o.debut || 0),
+    duree: memo.duree || 0,
+    tic: (t, tot) => { $("#nBarre").style.width = Math.min(100, t / tot * 100) + "%"; },
+    etat: (m) => { $("#nEtat").textContent = m; },
+    fin: (complet, erreur) => {
+      clearInterval(respiTimer); clearInterval(consigneTimer);
+      if (erreur) return;
+      if (complet){
+        if (!o.local) marquerVu(o);
+        $("#nBarre").style.width = "100%";
+        souffle.classList.add("stop");
+        texte.innerHTML = '<span class="lune">🌟</span>';
+        $("#nConsigne").textContent = "La musique est finie. On ouvre doucement les yeux, on s'étire… et on se prépare au travail.";
+        $("#nPause").classList.add("cache");
+        $("#nFermer").textContent = "✔ Fermer";
+      }
+    }
+  });
+  $("#nFermer").textContent = "✖ Arrêter";
+}
+function fermerNuit(){
+  Lecteur.arreter(true);
+  clearInterval(respiTimer); clearInterval(consigneTimer);
+  $("#nuit").classList.remove("ouvert");
+  afficherCalme();
+}
+$("#nFermer").addEventListener("click", fermerNuit);
+$("#nPause").addEventListener("click", () => {
+  const reprend = Lecteur.pause();
+  $("#nPause").textContent = reprend ? "⏸ Pause" : "▶ Reprendre";
+  $("#nSouffle").style.animationPlayState = reprend ? "running" : "paused";
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#nuit").classList.contains("ouvert")) fermerNuit(); });
+
+/* ==================================================================
+   ÉCOUTE ACTIVE
+   ================================================================== */
+let filtreEcoute = "tout";
+function afficherListeEcoute(){
+  $("#ecouteListe").classList.remove("cache");
+  $("#ecouteFiche").classList.add("cache");
+  document.querySelectorAll("#filtreEcoute .puce").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filtreEcoute)));
+  const liste = OEUVRES.filter(o => filtreEcoute === "tout" || (filtreEcoute === "carnaval" ? o.carnaval : o.mode === filtreEcoute));
+  $("#listeEcoute").innerHTML = liste.map(o => carteOeuvre(o, "ecoute")).join("");
+}
+$("#filtreEcoute").addEventListener("click", e => { const b = e.target.closest(".puce"); if (!b) return; filtreEcoute = b.dataset.f; afficherListeEcoute(); });
+$("#listeEcoute").addEventListener("click", e => { const b = e.target.closest(".oeuvre"); if (b) ouvrirFiche(b.dataset.id); });
+
+let fiche = null; // { o, etape, qi, rep[] }
+function ouvrirFiche(id, etape){
+  const o = parId(id); if (!o) return;
+  Lecteur.arreter(false);
+  fiche = { o, etape: etape || 1, qi: 0, rep: [], taps: [] };
+  $("#ecouteListe").classList.add("cache");
+  const z = $("#ecouteFiche"); z.classList.remove("cache");
+  z.innerHTML = `
+    <div class="carte">
+      <div class="ligne" style="justify-content:space-between">
+        <button class="btn gris" id="ficheRetour">← Toutes les œuvres</button>
+        <span class="tag ${o.mode === "calme" ? "c" : ""}">${o.mode === "calme" ? "🌙 calme" : "⚡ pleine d'énergie"}</span>
+      </div>
+      <div class="ligne" style="margin-top:.6rem;align-items:center">
+        <span style="font-size:3.2rem" aria-hidden="true">${o.ico}</span>
+        <div><h2 class="hand" style="margin:0">${echap(o.titre)}</h2><div style="font-weight:700;color:var(--doux)">${echap(o.compo)}</div></div>
+      </div>
+      <div class="lecteur">
+        <div class="ligne">
+          <button class="btn gros" id="fJouer">▶ Écouter l'extrait (${fmt(o.duree)})</button>
+          <button class="btn gris" id="fPause" disabled>⏸ Pause</button>
+          <button class="btn gris" id="fStop" disabled>⏹ Arrêter</button>
+        </div>
+        <div class="barre"><i id="fBarre"></i></div>
+        <div class="temps"><span id="fT">0:00</span><span>${fmt(o.duree)}</span></div>
+        <div class="etat" id="fEtat"></div>
+      </div>
+      <div class="etapes" role="tablist">
+        <button role="tab" data-e="1">① J'écoute et je ressens</button>
+        <button role="tab" data-e="2">② J'écoute pour trouver</button>
+        <button role="tab" data-e="3">③ Je retiens</button>
+      </div>
+      <div id="fEtape"></div>
+    </div>`;
+  $("#ficheRetour").addEventListener("click", () => { Lecteur.arreter(true); afficherListeEcoute(); });
+  $("#fJouer").addEventListener("click", jouerFiche);
+  $("#fPause").addEventListener("click", () => { const r = Lecteur.pause(); $("#fPause").textContent = r ? "⏸ Pause" : "▶ Reprendre"; });
+  $("#fStop").addEventListener("click", () => { Lecteur.arreter(true); finFiche(false); });
+  z.querySelector(".etapes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { fiche.etape = +b.dataset.e; afficherEtape(); } });
+  afficherEtape();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+function jouerFiche(){
+  const o = fiche.o;
+  $("#fJouer").disabled = true; $("#fPause").disabled = false; $("#fStop").disabled = false; $("#fPause").textContent = "⏸ Pause";
+  $("#fEtat").classList.remove("err");
+  Lecteur.jouer(urlAudio(o), {
+    debut:o.debut, duree:o.duree,
+    tic:(t, tot) => { $("#fBarre").style.width = Math.min(100, t/tot*100) + "%"; $("#fT").textContent = fmt(t); },
+    etat:(m, err) => { $("#fEtat").textContent = m; $("#fEtat").classList.toggle("err", !!err); },
+    fin:(complet, erreur) => { finFiche(complet, erreur); }
+  });
+}
+function finFiche(complet, erreur){
+  if (!$("#fJouer")) return;
+  $("#fJouer").disabled = false; $("#fPause").disabled = true; $("#fStop").disabled = true;
+  $("#fJouer").textContent = "↺ Réécouter l'extrait";
+  if (complet){ marquerVu(fiche.o); $("#fEtat").textContent = "✓ Écoute terminée : l'œuvre est dans notre carnet."; $("#fEtat").classList.remove("err"); }
+  else if (!erreur) { $("#fEtat").textContent = ""; }
+}
+function afficherEtape(){
+  const o = fiche.o, z = $("#fEtape");
+  document.querySelectorAll(".etapes button").forEach(b => b.setAttribute("aria-selected", String(+b.dataset.e === fiche.etape)));
+  if (fiche.etape === 1){
+    const em = memo.emo[o.id] || {};
+    z.innerHTML = `
+      <div class="carte bleue" style="margin:0 0 .8rem">
+        <h3>👂 Écoute sans parler.</h3>
+        <p style="margin:.2rem 0 .7rem;font-size:1.1rem">${o.consigne ? "<b>" + echap(o.consigne) + "</b><br>" : ""}Ensuite : <b>qu'as-tu ressenti ?</b> Touche les visages (un appui par élève).</p>
+        <div class="emotions" id="emos">${EMOTIONS.map(([e,n]) => `<button data-n="${n}"><span class="e">${e}</span>${n}<b>${em[n] || ""}</b></button>`).join("")}</div>
+        <p class="astuce"><button class="btn gris" id="emoRaz" style="padding:.3rem .9rem;font-size:.9rem;min-height:36px">↺ Remettre à zéro</button></p>
+      </div>
+      <div class="carte jaune" style="margin:0 0 .8rem">
+        <h3>🗣️ Qu'as-tu entendu ? Dis-le avec les mots de la musique :</h3>
+        <div class="vocab">
+          <span>lent <em>/</em> rapide</span><span>fort <em>/</em> doux</span><span>aigu <em>/</em> grave</span>
+          <span>de plus en plus fort <em>(crescendo)</em></span><span>de plus en plus vite <em>(accélération)</em></span>
+          <span>ça se répète</span><span>un instrument seul <em>/</em> beaucoup d'instruments</span>
+        </div>
+      </div>
+      <div class="carte verte" style="margin:0">
+        <h3>👏 Tape la pulsation</h3>
+        <p style="margin:.2rem 0 .6rem">Pendant la musique, tape régulièrement sur le gros bouton, comme si tu marchais sur la musique.</p>
+        <div class="ligne centre" style="gap:1.4rem">
+          <button class="tap" id="tap">👏 Tape !</button>
+          <div style="text-align:center"><div class="tempo-res" id="tapRes">…</div><div class="astuce" id="tapBpm"></div></div>
+        </div>
+      </div>`;
+    $("#emos").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const t = memo.emo[o.id] = memo.emo[o.id] || {}; t[b.dataset.n] = (t[b.dataset.n] || 0) + 1; sauver();
+      b.querySelector("b").textContent = t[b.dataset.n];
+    });
+    $("#emoRaz").addEventListener("click", () => { delete memo.emo[o.id]; sauver(); afficherEtape(); });
+    fiche.taps = [];
+    $("#tap").addEventListener("pointerdown", e => {
+      e.preventDefault();
+      const now = performance.now(); fiche.taps.push(now);
+      fiche.taps = fiche.taps.filter(t => now - t < 6000).slice(-8);
+      if (fiche.taps.length < 4) { $("#tapRes").textContent = "Continue…"; $("#tapBpm").textContent = ""; return; }
+      const iv = []; for (let i=1;i<fiche.taps.length;i++) iv.push(fiche.taps[i]-fiche.taps[i-1]);
+      const bpm = Math.round(60000 / (iv.reduce((a,b)=>a+b,0) / iv.length));
+      $("#tapRes").textContent = bpm < 76 ? "🐢 Tempo lent" : bpm <= 112 ? "🚶 Tempo modéré" : "🐇 Tempo rapide";
+      $("#tapBpm").textContent = bpm + " pulsations par minute";
+    });
+  }
+  else if (fiche.etape === 2){
+    const qs = o.questions;
+    if (fiche.qi >= qs.length){
+      const bons = fiche.rep.filter(Boolean).length;
+      z.innerHTML = `<div class="bilan"><div class="etoiles">${"★".repeat(bons)}<span class="vide">${"★".repeat(qs.length-bons)}</span></div>
+        <p style="font-size:1.3rem;font-weight:800">${bons === qs.length ? "Bravo, tu as l'oreille fine !" : "Réécoute l'extrait et essaie encore."}</p>
+        <div class="ligne centre"><button class="btn gris" id="qRefaire">↺ Recommencer</button><button class="btn bleu" id="qSuite">③ Je retiens →</button></div></div>`;
+      $("#qRefaire").addEventListener("click", () => { fiche.qi = 0; fiche.rep = []; afficherEtape(); });
+      $("#qSuite").addEventListener("click", () => { fiche.etape = 3; afficherEtape(); });
+      return;
+    }
+    const q = qs[fiche.qi];
+    const ordre = melanger(q.c.map((t,i) => ({ t, i })));
+    z.innerHTML = `
+      <div class="progress">${qs.map((_,i) => `<span class="dot ${i < fiche.qi ? (fiche.rep[i] ? "ok" : "ko") : i === fiche.qi ? "cur" : ""}">${i+1}</span>`).join("")}</div>
+      ${o.consigne ? `<p class="astuce" style="font-size:1.05rem"><b>Consigne :</b> ${echap(o.consigne)}</p>` : ""}
+      <p class="question">🎧 ${echap(q.q)}</p>
+      <div class="reponses" id="reps">${ordre.map(r => `<button data-i="${r.i}">${echap(r.t)}</button>`).join("")}</div>
+      <div class="msg" id="qMsg"></div>
+      <div class="ligne centre cache" id="qSuivant"><button class="btn bleu">Suivant →</button></div>`;
+    $("#reps").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b || fiche.rep.length > fiche.qi) return;
+      const ok = +b.dataset.i === q.b;
+      fiche.rep.push(ok);
+      b.classList.add(ok ? "bon" : "faux");
+      if (!ok) $("#reps").querySelector(`[data-i="${q.b}"]`).classList.add("bon");
+      const m = $("#qMsg"); m.className = "msg " + (ok ? "good" : "bad");
+      m.textContent = (ok ? "Oui ! " : "Pas tout à fait. ") + q.ex;
+      $("#qSuivant").classList.remove("cache");
+    });
+    $("#qSuivant").addEventListener("click", () => { fiche.qi++; afficherEtape(); });
+  }
+  else {
+    z.innerHTML = `
+      <div class="fiche">
+        <div><small>Titre</small><span>${echap(o.titre)}</span></div>
+        <div><small>Extrait de</small><span>${echap(o.de)}</span></div>
+        <div><small>Compositeur</small><span>${echap(o.compo)}</span></div>
+        <div><small>Pays</small><span>${echap(o.pays)}</span></div>
+        <div><small>Composé en</small><span>${o.annee === 1730 ? "vers 1730" : o.annee}</span></div>
+        <div><small>Tempo</small><span>${echap(o.tempo)}</span></div>
+        <div><small>Caractère</small><span>${echap(o.caractere)}</span></div>
+        <div><small>Familles d'instruments</small><span>${o.instr.map(k => FAMILLES[k].e + " " + FAMILLES[k].nom.replace(/^Les /,"")).join(", ")}</span></div>
+      </div>
+      <div class="savais">💡 <b>Le savais-tu ?</b> ${echap(o.anecdote)}</div>
+      <div class="ligne centre" style="margin-top:1rem">
+        <button class="btn vert" id="fCarnet">${memo.vus[o.id] ? "✓ Déjà dans notre carnet" : "📒 Ranger dans notre carnet"}</button>
+        <button class="btn gris" id="fFrise">🕰️ Voir sur la frise</button>
+      </div>`;
+    $("#fCarnet").addEventListener("click", () => { marquerVu(o); $("#fCarnet").textContent = "✓ Dans notre carnet"; });
+    $("#fFrise").addEventListener("click", () => { ouvrirOnglet("frise"); const el = document.getElementById("j-" + o.compo.replace(/\W/g,"")); if (el) setTimeout(() => el.scrollIntoView({ behavior:"smooth", block:"center" }), 200); });
+  }
+}
+
+/* ==================================================================
+   INSTRUMENTS
+   ================================================================== */
+let familleChoisie = null;
+function afficherFamilles(){
+  $("#familles").innerHTML = Object.entries(FAMILLES).map(([k,f]) =>
+    `<button class="famille" data-k="${k}" aria-pressed="${k === familleChoisie}"><span class="e" aria-hidden="true">${f.e}</span>${f.nom}</button>`).join("");
+  const d = $("#familleDetail");
+  if (!familleChoisie){ d.innerHTML = ""; return; }
+  const f = FAMILLES[familleChoisie];
+  const oeuvres = OEUVRES.filter(o => o.instr.includes(familleChoisie));
+  d.innerHTML = `<div class="carte verte">
+    <h2 class="hand">${f.e} ${f.nom}</h2>
+    <p style="font-size:1.15rem;margin:.2rem 0"><b>Comment on en joue :</b> ${f.jeu}</p>
+    <p style="font-size:1.15rem;margin:.2rem 0"><b>Exemples :</b> ${f.liste}.</p>
+    <p class="astuce">💡 ${f.astuce}</p>
+    <h3 style="margin-top:.8rem">On les entend dans :</h3>
+    <div>${oeuvres.map(o => `<button class="lien-oeuvre ${memo.vus[o.id] ? "vue" : ""}" data-id="${o.id}">${o.ico} ${echap(o.titre)}</button>`).join("")}</div>
+  </div>`;
+}
+$("#familles").addEventListener("click", e => { const b = e.target.closest(".famille"); if (!b) return; familleChoisie = b.dataset.k; afficherFamilles(); $("#familleDetail").scrollIntoView({ behavior:"smooth", block:"start" }); });
+$("#familleDetail").addEventListener("click", e => { const b = e.target.closest(".lien-oeuvre"); if (b) { ouvrirOnglet("ecoute"); ouvrirFiche(b.dataset.id, 3); } });
+
+/* ==================================================================
+   FRISE
+   ================================================================== */
+const PERIODES = [
+  { cl:"p-baroque",   nom:"La musique baroque",    dates:"1600 – 1750", de:1600, a:1750 },
+  { cl:"p-classique", nom:"La musique classique",  dates:"1750 – 1820", de:1750, a:1820 },
+  { cl:"p-romantique",nom:"La musique romantique", dates:"1820 – 1900", de:1820, a:1900 },
+];
+function afficherFrise(){
+  const compos = {};
+  OEUVRES.forEach(o => { (compos[o.compo] = compos[o.compo] || { nom:o.compo, pays:o.pays, annee:o.annee, oeuvres:[] }).oeuvres.push(o); compos[o.compo].annee = Math.min(compos[o.compo].annee, o.annee); });
+  const liste = Object.values(compos).sort((a,b) => a.annee - b.annee || a.nom.localeCompare(b.nom));
+  let html = "";
+  PERIODES.forEach((p, i) => {
+    const dans = liste.filter(c => c.annee >= p.de && (c.annee < p.a || (i === PERIODES.length-1 && c.annee <= p.a)));
+    html += `<div class="periode ${p.cl}"><b>${p.nom}</b><span>${p.dates}</span></div>`;
+    html += dans.map(c => `<div class="jalon" id="j-${c.nom.replace(/\W/g,"")}">
+      <div class="an">${c.annee === 1730 ? "≈1730" : c.annee}</div>
+      <div class="qui"><b>${echap(c.nom)}</b> <small>${echap(c.pays)}</small><br>
+        ${c.oeuvres.sort((a,b)=>a.annee-b.annee).map(o => `<button class="lien-oeuvre ${memo.vus[o.id] ? "vue" : ""}" data-id="${o.id}">${o.ico} ${echap(o.titre)}${o.annee !== c.annee ? " (" + o.annee + ")" : ""}</button>`).join("")}
+      </div></div>`).join("");
+  });
+  html += `<p class="astuce">Les années indiquent quand la musique a été composée ou publiée. Debussy, Satie, Tchaïkovski et Rimski-Korsakov sont à la toute fin du XIXᵉ siècle : leur musique annonce déjà le XXᵉ siècle.</p>`;
+  $("#frise").innerHTML = html;
+}
+$("#frise").addEventListener("click", e => { const b = e.target.closest(".lien-oeuvre"); if (b) { ouvrirOnglet("ecoute"); ouvrirFiche(b.dataset.id); } });
+
+/* ==================================================================
+   DEVINE LA MUSIQUE
+   ================================================================== */
+let jeu = null;
+const NB_MANCHES = 5, DUREE_EXTRAIT = 15;
+function devineAccueil(){
+  const vus = OEUVRES.filter(o => memo.vus[o.id]);
+  $("#devineZone").innerHTML = `
+    <h2 class="hand">❓ Devine la musique</h2>
+    <p style="font-size:1.15rem;margin:.2rem 0 .6rem">Écoute 15 secondes et retrouve le titre de l'œuvre. ${NB_MANCHES} musiques à reconnaître.</p>
+    <div class="ligne" role="group" aria-label="Quelles musiques" id="devinePool">
+      <button class="puce" data-p="carnet" aria-pressed="${vus.length >= 4}" ${vus.length < 4 ? "disabled" : ""}>📒 Celles de notre carnet (${vus.length})</button>
+      <button class="puce" data-p="toutes" aria-pressed="${vus.length < 4}">🎼 Toutes les musiques</button>
+    </div>
+    ${vus.length < 4 ? '<p class="astuce">Il faut au moins 4 œuvres dans le carnet pour jouer seulement avec elles.</p>' : ""}
+    <p style="text-align:center;margin-top:1rem"><button class="btn gros" id="devineGo">▶ Commencer</button></p>
+    ${memo.record ? `<p class="record" style="text-align:center">Meilleur score : ${memo.record} / ${NB_MANCHES}</p>` : ""}`;
+  $("#devinePool").addEventListener("click", e => { const b = e.target.closest(".puce"); if (!b || b.disabled) return; document.querySelectorAll("#devinePool .puce").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  $("#devineGo").addEventListener("click", () => {
+    const pool = $("#devinePool .puce[aria-pressed=true]").dataset.p === "carnet" ? vus : OEUVRES;
+    const tirage = melanger(pool).slice(0, NB_MANCHES);
+    jeu = { pool, tirage, i:0, score:0, rep:[] };
+    devineManche();
+  });
+}
+function devineManche(){
+  const o = jeu.tirage[jeu.i];
+  const autres = melanger(jeu.pool.filter(x => x.id !== o.id && x.titre !== o.titre)).slice(0, 2);
+  if (autres.length < 2) autres.push(...melanger(OEUVRES.filter(x => x.id !== o.id && !autres.includes(x))).slice(0, 2 - autres.length));
+  const choix = melanger([o, ...autres]);
+  const debut = o.debut + Math.floor(Math.random() * Math.max(1, o.duree - DUREE_EXTRAIT - 10));
+  jeu.debut = debut;
+  $("#devineZone").innerHTML = `
+    <div class="progress">${jeu.tirage.map((_,i) => `<span class="dot ${i < jeu.i ? (jeu.rep[i] ? "ok" : "ko") : i === jeu.i ? "cur" : ""}">${i+1}</span>`).join("")}</div>
+    <p class="question">🎧 Quelle est cette musique ?</p>
+    <div class="lecteur"><div class="ligne"><button class="btn" id="dJouer">▶ Écouter</button><span class="etat" id="dEtat"></span></div><div class="barre"><i id="dBarre"></i></div></div>
+    <div class="reponses" id="dReps">${choix.map(c => `<button data-id="${c.id}">${c.ico} ${echap(c.titre)}<br><small style="font-weight:600">${echap(c.compo)}</small></button>`).join("")}</div>
+    <div class="msg" id="dMsg"></div>
+    <div class="ligne centre cache" id="dSuivant"><button class="btn bleu">${jeu.i + 1 < jeu.tirage.length ? "Suivant →" : "Voir mon score"}</button></div>`;
+  const jouer = () => Lecteur.jouer(urlAudio(o), {
+    debut, duree:DUREE_EXTRAIT, fonduDebut:0,
+    tic:(t, tot) => { $("#dBarre").style.width = Math.min(100, t/tot*100) + "%"; },
+    etat:(m) => { if ($("#dEtat")) $("#dEtat").textContent = m; },
+    fin:() => { if ($("#dJouer")) $("#dJouer").textContent = "↺ Réécouter"; }
+  });
+  $("#dJouer").addEventListener("click", () => { $("#dJouer").textContent = "🎶 J'écoute…"; jouer(); });
+  jouer(); $("#dJouer").textContent = "🎶 J'écoute…";
+  $("#dReps").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || jeu.rep.length > jeu.i) return;
+    const ok = b.dataset.id === o.id;
+    jeu.rep.push(ok); if (ok) jeu.score++;
+    b.classList.add(ok ? "bon" : "faux");
+    if (!ok) $("#dReps").querySelector(`[data-id="${o.id}"]`).classList.add("bon");
+    const m = $("#dMsg"); m.className = "msg " + (ok ? "good" : "bad");
+    m.textContent = ok ? "Bravo ! C'est « " + o.titre + " » de " + o.compo + "." : "C'était « " + o.titre + " » de " + o.compo + ".";
+    $("#dSuivant").classList.remove("cache");
+  });
+  $("#dSuivant").addEventListener("click", () => {
+    Lecteur.arreter(false);
+    jeu.i++;
+    if (jeu.i < jeu.tirage.length) devineManche(); else devineBilan();
+  });
+}
+function devineBilan(){
+  const s = jeu.score, n = jeu.tirage.length;
+  const et = s === n ? 3 : s >= n - 1 ? 2 : s >= Math.ceil(n/2) ? 1 : 0;
+  if (s > (memo.record || 0)) { memo.record = s; sauver(); }
+  $("#devineZone").innerHTML = `<div class="bilan">
+    <div class="etoiles">${"★".repeat(et)}<span class="vide">${"★".repeat(3-et)}</span></div>
+    <p style="font-size:1.5rem;font-weight:800">${s} / ${n} musiques reconnues</p>
+    <p>${et === 3 ? "Quelle mémoire ! Tu reconnais les œuvres comme un vrai musicien." : et >= 1 ? "Bien joué ! Réécoute les œuvres pour les reconnaître encore mieux." : "Continue d'écouter les œuvres : ton oreille va s'entraîner !"}</p>
+    <p class="record">Meilleur score : ${memo.record} / ${n}</p>
+    <button class="btn gros" id="dRejouer">↺ Rejouer</button></div>`;
+  $("#dRejouer").addEventListener("click", devineAccueil);
+}
+
+/* ==================================================================
+   CARNET
+   ================================================================== */
+function afficherCarnet(){
+  const n = Object.keys(memo.vus).filter(id => parId(id)).length;
+  $("#compteur").textContent = `🎵 ${n} / ${OEUVRES.length} œuvres découvertes`;
+  const tri = OEUVRES.slice().sort((a,b) => (!!memo.vus[b.id]) - (!!memo.vus[a.id]));
+  $("#carnet").innerHTML = tri.map(o => {
+    const em = memo.emo[o.id]; let top = "";
+    if (em){ const [nom] = Object.entries(em).sort((a,b) => b[1]-a[1])[0] || []; const e = EMOTIONS.find(x => x[1] === nom); if (e) top = ` · ${e[0]} ${nom}`; }
+    return `<div class="carnet-item ${memo.vus[o.id] ? "" : "non"}">
+      <span class="ico" aria-hidden="true">${memo.vus[o.id] ? o.ico : "❔"}</span>
+      <span><b>${echap(o.titre)}</b><small>${echap(o.compo)}${memo.vus[o.id] ? " · écoutée le " + memo.vus[o.id] : " · pas encore écoutée"}${top}</small></span>
+      <button class="coeur" data-id="${o.id}" aria-label="Œuvre préférée" aria-pressed="${!!memo.coeurs[o.id]}">${memo.coeurs[o.id] ? "❤️" : "🤍"}</button>
+    </div>`;
+  }).join("");
+}
+$("#carnet").addEventListener("click", e => { const b = e.target.closest(".coeur"); if (!b) return; const id = b.dataset.id; if (memo.coeurs[id]) delete memo.coeurs[id]; else memo.coeurs[id] = 1; sauver(); afficherCarnet(); });
+$("#effacerCarnet").addEventListener("click", () => {
+  if (!confirm("Effacer tout le carnet (œuvres écoutées, émotions, cœurs et record) ?")) return;
+  memo.vus = {}; memo.emo = {}; memo.coeurs = {}; memo.record = 0; sauver(); afficherCarnet();
+});
+
+/* ==================================================================
+   CRÉDITS
+   ================================================================== */
+function afficherCredits(){
+  $("#credits").innerHTML = `<tr><th>Œuvre</th><th>Interprètes</th><th>Licence</th><th>Source</th></tr>` +
+    OEUVRES.map(o => `<tr><td>${echap(o.titre)} — ${echap(o.compo)}</td><td>${echap(o.interprete)}</td><td>${echap(o.licence)}</td><td><a href="${pageCommons(o)}" target="_blank" rel="noopener">Wikimedia Commons</a></td></tr>`).join("");
+}
+
+afficherCalme();
+</script>
+<script src="plein-ecran.js"></script>
+</body>
+</html>
