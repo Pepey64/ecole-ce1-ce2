@@ -234,6 +234,29 @@ body.fs .scroll{max-width:min(1100px,94vw);font-size:clamp(18px,1.3vw,26px)}
 body.fs .talk{width:min(1200px,100%)}
 body.fs .paper h2{font-size:clamp(26px,2vw,38px)}
 body.fs .ov{overflow-y:auto}
+/* balances de Roberval */
+.bals{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bal{width:min(290px,100%);background:#fff;border-radius:14px;box-shadow:0 2px 0 #e2cfa8;padding:4px}
+.bal svg{display:block;width:100%;height:auto}
+.gpool .choice{display:inline-flex;align-items:center;gap:6px}
+.gi{display:inline-block;width:34px;height:34px;vertical-align:middle;flex:none}
+.gi svg{width:100%;height:100%;display:block}
+.lineup.gifts .slot{min-width:118px}
+.lineup.gifts .slot span{display:inline-flex;align-items:center;gap:4px}
+.bga{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center}
+.bga label{display:flex;align-items:center;gap:8px;font:700 22px Fredoka,sans-serif}
+.bga b{color:var(--muted)}
+/* image finale : le traîneau décolle */
+.paper.win{max-width:700px}
+.winart{width:min(640px,100%);aspect-ratio:640/340;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.winart svg{display:block;width:100%;height:100%}
+.lift{animation:lift 2.6s cubic-bezier(.2,.75,.3,1) both}
+@keyframes lift{from{transform:translate(-300px,190px) scale(.55)}}
+.hov{animation:hov 2.6s ease-in-out 2.6s infinite alternate}
+@keyframes hov{to{transform:translate(6px,-9px)}}
+.flap{transform-box:fill-box;transform-origin:right center;animation:flap 1.3s ease-in-out infinite alternate}
+@keyframes flap{from{transform:skewY(-4deg)}to{transform:skewY(3deg)}}
+@media(prefers-reduced-motion:reduce){.lift,.hov,.flap{animation:none}}
 /* page de titre : nuit au pôle Nord, on entre dans la maison par la fenêtre */
 .title{position:fixed;inset:0;z-index:30;overflow:hidden;background:#0b1a3a;display:grid}
 .tscene{position:absolute;inset:0}
@@ -345,7 +368,7 @@ body.fs .ov{overflow-y:auto}
 
 <div class="ov" id="win" hidden>
   <div class="paper win">
-    <div class="face" id="winFace" aria-hidden="true" style="width:140px;height:140px"></div>
+    <div class="winart" id="winArt" role="img" aria-label="Le traîneau du Père Noël décolle dans la nuit avec une banderole Joyeux Noël"></div>
     <h2>Ho ho ho ! Joyeux Noël !</h2>
     <p>Le coffre est ouvert ! Grâce à toi, les cadeaux partiront à l'heure. Et Bourrasque ? Il fera la vaisselle de la Mère Noël jusqu'au printemps !</p>
     <p><strong id="winTime"></strong></p>
@@ -902,6 +925,10 @@ ${R(70,i=>{const x=(i*137)%1000,y=490+(i*61)%105,a=((i*47)%60)-30;return `<line 
  ${shadow(700,566,58)}<rect x="648" y="486" width="106" height="78" rx="10" fill="#e2bd5c"/>${R(9,i=>`<line x1="${656+i*11}" y1="${490+(i%3)*3}" x2="${652+i*11}" y2="${560-(i%2)*4}" stroke="#b8923a" stroke-width="2"/>`)}
  <line x1="676" y1="486" x2="676" y2="564" stroke="#8a5530" stroke-width="4"/><line x1="726" y1="486" x2="726" y2="564" stroke="#8a5530" stroke-width="4"/>
 </g>
+<g class="hot" data-id="balance" tabindex="0" role="button" aria-label="La balance sur l'étagère">
+ <rect x="742" y="200" width="236" height="12" rx="3" fill="#a0693a"/><path d="M756 212l10 22h7l-6-22ZM964 212l-10 22h-7l6-22Z" fill="#7a4a28"/>
+ <g transform="translate(790 95) scale(.62)">${robSvg(['cadeau'],[2,3],{cadeau:5})}</g>
+</g>
 <g class="hot" data-id="traineau" tabindex="0" role="button" aria-label="Le traîneau et le coffre">
  ${shadow(860,560,140)}<path d="M730 532H948C984 532 996 506 978 488" stroke="#f2b632" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M760 474V532M820 474V532M900 474V532" stroke="#f2b632" stroke-width="6"/>
  <path d="M732 476C722 410 748 368 796 358H950C980 358 990 392 974 412L958 476Z" fill="url(#sled)"/><path d="M740 470C734 420 756 384 798 374H948" stroke="#f2b632" stroke-width="4" fill="none"/><path d="M840 420q20-24 40 0q-20 24-40 0Z" fill="#f2b632"/>
@@ -955,6 +982,48 @@ function rebus(o,hint,found){
      const bad=o.ask.filter(([,v],i)=>val('r'+i)!==String(v)).length;
      if(bad)return `${bad} dessin${bad>1?'s ont':' a'} une mauvaise valeur. Vérifie avec chaque ligne : le calcul doit tomber juste !`;
      return val('rf')===String(o.final[1])||"Les dessins sont justes, mais pas le code. Remplace chaque dessin par sa valeur, puis calcule."}}}
+/* ---------- balances de Roberval : cadeaux à peser ---------- */
+const GIFT={
+ ours:'<circle cx="11" cy="9" r="5" fill="#9a6a40"/><circle cx="29" cy="9" r="5" fill="#9a6a40"/><circle cx="11" cy="9" r="2.4" fill="#e8c39a"/><circle cx="29" cy="9" r="2.4" fill="#e8c39a"/><ellipse cx="20" cy="30" rx="12" ry="9.5" fill="#9a6a40"/><ellipse cx="20" cy="31" rx="6" ry="5" fill="#e8c39a"/><circle cx="20" cy="15" r="9.5" fill="#a8774a"/><ellipse cx="20" cy="18" rx="4.5" ry="3.5" fill="#e8c39a"/><circle cx="16.5" cy="13" r="1.5" fill="#2a1a12"/><circle cx="23.5" cy="13" r="1.5" fill="#2a1a12"/><circle cx="20" cy="17" r="1.4" fill="#2a1a12"/><path d="M14 24h12" stroke="#d42a3a" stroke-width="3" stroke-linecap="round"/>',
+ ballon:'<circle cx="20" cy="22" r="15" fill="#fff"/><path d="M20 7A15 15 0 0 1 35 22H20Z" fill="#e34a4a"/><path d="M20 22H5A15 15 0 0 1 20 7Z" fill="#4fb3e8"/><path d="M35 22A15 15 0 0 1 20 37V22Z" fill="#f2b632"/><path d="M20 37A15 15 0 0 1 5 22H20Z" fill="#5fd08a"/><circle cx="20" cy="22" r="15" fill="none" stroke="#2a1d14" stroke-opacity=".25" stroke-width="1.5"/><circle cx="14" cy="15" r="3" fill="#fff" opacity=".6"/>',
+ train:'<rect x="4" y="16" width="20" height="14" rx="2" fill="#d42a3a"/><rect x="22" y="8" width="13" height="22" rx="2" fill="#2f5fb3"/><rect x="25" y="11" width="7" height="6" rx="1" fill="#cfe8ff"/><rect x="8" y="9" width="6" height="8" fill="#2a2a33"/><rect x="6" y="7" width="10" height="3" rx="1" fill="#2a2a33"/><circle cx="10" cy="32" r="4.5" fill="#2a2a33"/><circle cx="21" cy="32" r="4.5" fill="#2a2a33"/><circle cx="31" cy="32" r="4.5" fill="#2a2a33"/><circle cx="10" cy="32" r="1.6" fill="#f2b632"/><circle cx="21" cy="32" r="1.6" fill="#f2b632"/><circle cx="31" cy="32" r="1.6" fill="#f2b632"/>',
+ poupee:'<path d="M20 18L32 38H8Z" fill="#e46fb0"/><path d="M12 33h16" stroke="#fff" stroke-width="2"/><circle cx="20" cy="12" r="8" fill="#f6c9a4"/><path d="M11.5 12C11 4 16 2 20 2S29 4 28.5 12C27 8 24 7 20 7S13 8 11.5 12Z" fill="#c9762b"/><path d="M11.5 11q-3 7 0 12M28.5 11q3 7 0 12" stroke="#c9762b" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="17" cy="12" r="1.3" fill="#2a1a12"/><circle cx="23" cy="12" r="1.3" fill="#2a1a12"/><path d="M17.5 15.5q2.5 2 5 0" stroke="#c2453a" stroke-width="1.4" fill="none"/>',
+ cadeau:ICON.cadeau};
+const GN={ours:"l'ours",ballon:'le ballon',train:'le train',poupee:'la poupée',cadeau:'le paquet'};
+const gIc=k=>`<span class="gi" role="img" aria-label="${GN[k]}"><svg viewBox="0 0 40 40">${GIFT[k]}</svg></span>`;
+const massSvg=v=>`<path d="M3 39L8 14H32L37 39Z" fill="#4f5961"/><path d="M8 14H32L33 19H7Z" fill="#7a858d"/><rect x="15" y="6" width="10" height="9" rx="4" fill="#4f5961"/><text x="20" y="34" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${v>=10?12:13.5}" fill="#fff">${v} kg</text>`;
+/* une balance de Roberval : L et Rt sont des listes de cadeaux (texte) ou de masses (nombre de kg) ; le côté le plus lourd descend */
+function robSvg(L,Rt,W){const sum=s=>s.reduce((a,x)=>a+(typeof x==='number'?x:W[x]),0),d=sum(L)-sum(Rt),a=d>0?-11:d<0?11:0;
+  const rad=a*Math.PI/180,ex=82*Math.cos(rad),ey=82*Math.sin(rad),ends=[[130-ex,72-ey],[130+ex,72+ey]];
+  const pile=(items,[x,y])=>{const n=items.length,w=Math.min(46,86/n);return items.map((it,i)=>`<g transform="translate(${(x-n*w/2+i*w).toFixed(1)} ${(y-22-w).toFixed(1)}) scale(${(w/40).toFixed(3)})">${typeof it==='number'?massSvg(it):GIFT[it]}</g>`).join('')};
+  return `<path d="M78 166H182L170 150H90Z" fill="#8a5530"/><rect x="84" y="146" width="92" height="7" rx="3" fill="#a8693a"/>
+   <rect x="124" y="74" width="12" height="74" rx="3" fill="#c9a24a"/>
+   <g transform="rotate(${a} 130 72)"><rect x="48" y="66" width="164" height="12" rx="6" fill="#d9b04a" stroke="#a7802a" stroke-width="2"/><path d="M130 66L125 44H135Z" fill="#a51c2a"/></g>
+   <circle cx="130" cy="72" r="7" fill="#a7802a"/><circle cx="130" cy="72" r="3" fill="#fff3cf"/>
+   ${ends.map(([x,y])=>`<rect x="${(x-3).toFixed(1)}" y="${(y-22).toFixed(1)}" width="6" height="22" fill="#a7802a"/><path d="M${(x-44).toFixed(1)} ${(y-22).toFixed(1)}H${(x+44).toFixed(1)}L${(x+37).toFixed(1)} ${(y-15).toFixed(1)}H${(x-37).toFixed(1)}Z" fill="#d9b04a" stroke="#a7802a" stroke-width="1.5"/>`).join('')}
+   ${pile(L,ends[0])}${pile(Rt,ends[1])}`}
+/* o={intro,W:{cadeau:kg},tilt:[[L,R]],order:[cadeaux],eq:[[L,R]],ask:[cadeaux],final:[[cadeaux],total,question]} */
+function balances(o,hint,found){let ord=[];const W=o.W,good=[...o.order].sort((a,b)=>W[a]-W[b]);
+  const desc=s=>s.map(x=>typeof x==='number'?x+' kg':GN[x]).join(' et ');
+  const bal=([l,r])=>`<div class="bal"><svg viewBox="0 -20 260 190" role="img" aria-label="Balance : ${desc(l)} d'un côté, ${desc(r)} de l'autre">${robSvg(l,r,W)}</svg></div>`;
+  return {hint,found,get html(){ord=[];return `<p>${o.intro}</p>
+   <div class="part"><p><b>1. Qui est le plus lourd ?</b> Sur une balance, le côté le plus lourd descend.</p><div class="bals">${o.tilt.map(bal).join('')}</div>
+    <p>Range les cadeaux <b>du plus léger au plus lourd</b> : touche-les dans l'ordre.</p>
+    <div class="choices gpool" id="gpool" style="justify-content:center">${o.order.map((k,i)=>`<button class="choice" type="button" data-i="${i}">${gIc(k)}${GN[k]}</button>`).join('')}</div>
+    <div class="lineup gifts" id="gline">${o.order.map((_,i)=>(i?'<span class="sep">&lt;</span>':'')+`<button type="button" class="slot" data-s="${i}"><span>…</span></button>`).join('')}</div></div>
+   <div class="part"><p><b>2. Combien pèse chaque cadeau ?</b> Ces balances sont en équilibre : les deux côtés pèsent autant.</p><div class="bals">${o.eq.map(bal).join('')}</div>
+    <div class="bga">${o.ask.map((k,i)=>`<label for="g${i}">${gIc(k)}<b>=</b>${numIn('g'+i,'Poids de '+GN[k])} kg</label>`).join('')}</div></div>
+   <div class="part"><p><b>3. ${o.final[2]}</b></p><div class="bga"><label for="gf">${o.final[0].map(gIc).join('<b>+</b>')}<b>=</b>${numIn('gf','Poids du sac')} kg</label></div></div>`},
+   mount(el){const pool=[...el.querySelectorAll('#gpool .choice')],slots=[...el.querySelectorAll('#gline .slot')];
+     const draw=()=>{slots.forEach((s,j)=>{s.classList.toggle('on',j<ord.length);s.querySelector('span').innerHTML=j<ord.length?gIc(o.order[ord[j]])+GN[o.order[ord[j]]]:'…'});pool.forEach(b=>{const on=ord.includes(+b.dataset.i);b.disabled=on;b.style.opacity=on?.35:1})};
+     pool.forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;ord.push(+b.dataset.i);$('mFb').textContent='';draw()}));
+     slots.forEach((s,j)=>s.addEventListener('click',()=>{if(j>=ord.length)return;ord.splice(j,1);draw()}))},
+   check(){if(ord.length<o.order.length)return 'Étape 1 : range tous les cadeaux, du plus léger au plus lourd.';
+     if(ord.some((v,j)=>o.order[v]!==good[j]))return "Étape 1 : le rangement n'est pas juste. Regarde de quel côté penche chaque balance. Touche un cadeau rangé pour le reprendre.";
+     if(o.ask.some((_,i)=>!val('g'+i)))return 'Étape 2 : il reste des poids à trouver.';
+     const bad=o.ask.filter((k,i)=>val('g'+i)!==String(W[k])).length;
+     if(bad)return `Étape 2 : ${bad} poids ${bad>1?'ne sont pas justes':"n'est pas juste"}. Vérifie avec chaque balance : les deux côtés doivent peser autant.`;
+     return val('gf')===String(o.final[1])||"Étape 3 : les poids sont justes, mais pas le sac. Additionne le poids de chaque cadeau."}}}
 /* comparer, encadrer, ranger des nombres : o={intro,cmp:[[a,b]],frame:{n,rows},orders:[{t,list,dir,sep}]} */
 function ranger(o,hint,found){let ord;const cmpOk=([a,b])=>a<b?'<':a>b?'>':'=';
   const goods=(o.orders||[]).map(x=>[...x.list].sort((a,b)=>(a-b)*x.dir));
@@ -1053,7 +1122,7 @@ function crossword(rows,cols,words,hint,found){const L={},N={};
    check(){let bad=0,empty=0;document.querySelectorAll('.xc input').forEach(inp=>{if(!inp.value){empty++;return}const ok=norm(inp.value)===L[inp.dataset.k];inp.classList.toggle('bad',!ok);if(!ok)bad++});
      return empty?`Il reste ${empty} case${empty>1?'s':''} vide${empty>1?'s':''}.`:bad?`${bad} lettre${bad>1?'s':''} à corriger (en rouge).`:true}}}
 
-/* ---------- les 23 parchemins (niveau 1 = CE1, niveau 2 = CE2) ---------- */
+/* ---------- les 24 parchemins (niveau 1 = CE1, niveau 2 = CE2) ---------- */
 const ROOMS=[
  {spot:'lettres',scene:0,tag:'Trouver le verbe',title:'La lettre de Bourrasque',lv:[null,
   Wm("Dans le sac, une lettre à l'encre violette : « Dans chaque phrase, touche <b>le verbe conjugué</b> ! »",'v',[["Le lutin chante dans l'atelier.",'2'],["Les rennes mangent du foin.",'2'],["Ce soir, Grelot prépare les paquets.",'3']],"Change le moment : « Hier, le lutin… ». Le mot qui change, c'est le verbe !","Chante, mangent, prépare : bravo !"),
@@ -1141,11 +1210,22 @@ const ROOMS=[
   code("Les étoiles forment un code ! Chaque paire donne une lettre : le premier nombre est la <b>ligne</b>, le second la <b>colonne</b> de la grille.",g5('TRAINEAU'),grid5,'TRAINEAU',"4-5 : ligne 4, colonne 5. C'est la lettre T.","TRAÎNEAU ! Le chemin du ciel est tracé.")]},
  {spot:'sacs',scene:5,tag:'Problème de composition',title:'Les sacs du traîneau',lv:[null,
   compo({lines:["Sur le traîneau, il y a 24 sacs rouges et 32 sacs bleus.","Combien y a-t-il de sacs en tout ?"],words:['sacs rouges','sacs bleus','sacs'],tout:'sacs',p1:['sacs rouges',24],p2:['sacs bleus',32],total:null,answer:56,q:'Combien y a-t-il de sacs en tout ?'},"On connaît les deux parties. Pour trouver le tout : 24 + 32.","56 sacs, bravo !"),
-  compo({lines:["Le traîneau transporte 586 sacs.","Il y a des sacs de jouets et des sacs de livres.","Il y a 247 sacs de jouets.","Combien y a-t-il de sacs de livres ?"],words:['sacs','sacs de livres','sacs de jouets'],tout:'sacs',p1:['sacs de jouets',247],p2:['sacs de livres',null],total:586,answer:339,q:'Combien y a-t-il de sacs de livres ?'},"On connaît le tout (586) et une partie (247). L'autre partie : 586 − 247.","339 sacs de livres, bravo !")]}
+  compo({lines:["Le traîneau transporte 586 sacs.","Il y a des sacs de jouets et des sacs de livres.","Il y a 247 sacs de jouets.","Combien y a-t-il de sacs de livres ?"],words:['sacs','sacs de livres','sacs de jouets'],tout:'sacs',p1:['sacs de jouets',247],p2:['sacs de livres',null],total:586,answer:339,q:'Combien y a-t-il de sacs de livres ?'},"On connaît le tout (586) et une partie (247). L'autre partie : 586 − 247.","339 sacs de livres, bravo !")]},
+ {spot:'balance',scene:5,tag:'Logique : peser les cadeaux',title:'La balance du traîneau',lv:[null,
+  balances({intro:"Avant le départ, il faut peser les cadeaux pour bien équilibrer le traîneau. Mais Bourrasque a effacé les poids ! Observe bien les balances.",W:{ballon:3,ours:4,train:6},
+   tilt:[[['ballon'],['ours']],[['train'],['ours']]],order:['ours','train','ballon'],
+   eq:[[['ours'],[3,1]],[['ballon','ballon'],[5,1]],[['train'],['ours',2]]],ask:['ours','ballon','train'],
+   final:[['ours','train'],10,"Le Père Noël met l'ours et le train dans le même sac. Combien pèse le sac ?"]},
+   "Le côté qui descend est le plus lourd. Quand une balance est en équilibre, les deux côtés pèsent pareil : l'ours pèse autant que 3 kg et 1 kg ensemble. Pour le train, remplace l'ours par son poids.","Ballon 3 kg, ours 4 kg, train 6 kg : le traîneau est bien équilibré !"),
+  balances({intro:"Avant le départ, il faut peser les cadeaux pour bien équilibrer le traîneau. Mais Bourrasque a effacé les poids ! Observe bien les balances.",W:{ballon:2,poupee:3,ours:5,train:9},
+   tilt:[[['ours'],['train']],[['poupee'],['ballon']],[['poupee'],['ours']]],order:['ours','ballon','train','poupee'],
+   eq:[[['ours','ours'],[10]],[['train'],['ours',4]],[['poupee','poupee'],['ours',1]],[['ballon','ballon','ballon'],['poupee',3]]],ask:['ours','train','poupee','ballon'],
+   final:[['train','poupee','ballon'],14,"Le Père Noël met le train, la poupée et le ballon dans le même sac. Combien pèse le sac ?"]},
+   "Commence par la balance aux 2 ours : 2 ours pèsent 10 kg, donc 1 ours pèse la moitié. Ensuite, remplace l'ours par son poids dans les autres balances. Pour les 3 ballons : calcule d'abord ce que pèse l'autre côté, puis partage en 3.","Ballon 2 kg, poupée 3 kg, ours 5 kg, train 9 kg : le traîneau est bien équilibré !")]}
 ];
 const N=ROOMS.length;const SPOT={};ROOMS.forEach((r,i)=>SPOT[r.spot]=i);
 const inScene=s=>ROOMS.map((r,i)=>r.scene===s?i:-1).filter(i=>i>=0);
-const BADGE={lettres:[528,470],train:[375,300],hotte:[286,425],facture:[516,330],biscuits:[852,365],bocal:[368,282],recettes:[948,355],frigo:[620,175],machine:[150,110],bacs:[797,445],tableau:[525,132],caisses:[350,425],ecran:[352,100],clavier:[500,372],imprimante:[130,316],panneau:[115,86],soupe:[110,226],guirlande:[440,100],doudous:[725,150],lits:[185,110],partition:[96,110],ciel:[520,130],sacs:[400,430]};
+const BADGE={lettres:[528,470],train:[375,300],hotte:[286,425],facture:[516,330],biscuits:[852,365],bocal:[368,282],recettes:[948,355],frigo:[620,175],machine:[150,110],bacs:[797,445],tableau:[525,132],caisses:[350,425],ecran:[352,100],clavier:[500,372],imprimante:[130,316],panneau:[115,86],soupe:[110,226],guirlande:[440,100],doudous:[725,150],lits:[185,110],partition:[96,110],ciel:[520,130],sacs:[400,430],balance:[870,100]};
 const FLAVOR={fenetre:"Il neige à gros flocons. La lune éclaire le chemin du traîneau.",sapin:"Les boules brillent… mais Bourrasque n'a rien caché dans le sapin.",nounours:"Le nounours te fait un clin d'œil. Rien ici !",chaussettes:"Une chaussette trouée… Rien dedans, à part un vieux bonbon collant !",horloge:"Il est 23 h 12 ! Il faut se dépêcher !",
  fenetre2:"Sur le rebord, un petit pot de houx. Dehors, il neige toujours.",fourneau:"Mmm… ça sent le chocolat chaud ! La Mère Noël le prépare pour les lutins.",maisonpain:"Une maison en pain d'épices ! Interdit de grignoter le toit.",saladier:"La pâte à crêpes est prête. Rien de caché dedans.",horloge2:"La pendule de la cuisine avance de cinq minutes. Ça ne nous aide pas !",casseroles:"Bong ! Les casseroles s'entrechoquent. Rien ici.",
  lampe:"Les lampes éclairent l'atelier toute la nuit.",robot:"Bip bip ! Le robot jouet tourne en rond. Il n'a rien vu.",
@@ -1159,7 +1239,7 @@ Object.assign(FLAVOR,{tasse:"« Meilleur Père Noël du monde » est écrit sur 
 const STORE='noel-escape-v7';
 const fresh=()=>({solved:new Array(N).fill(false),scene:0,intro:false,seen:SC.map(i=>i===0),elapsed:0,level:0});
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&Array.isArray(s.solved)&&s.solved.length===N)S=Object.assign(S,s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&Array.isArray(s.solved)&&s.solved.length<=N&&s.solved.length>=N-1){while(s.solved.length<N)s.solved.push(false);S=Object.assign(S,s)}}catch(e){}
 let start=Date.now()-S.elapsed*1000,done=false,queue=[],current=null,P=null;
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
 const sceneDone=s=>inScene(s).every(i=>S.solved[i]);
@@ -1265,13 +1345,57 @@ function validate(){
 }
 
 /* ---------- niveau, début, fin ---------- */
+/* image finale : le traîneau décolle avec la banderole « Joyeux Noël ! » */
+function winArt(){
+  let sd=5;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+  const stars=R(50,()=>{const x=(rnd()*640).toFixed(0),y=(rnd()*210).toFixed(0),r=(rnd()*1.4+.5).toFixed(1),d=(rnd()*2).toFixed(2);return `<circle class="tw" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`});
+  const deer=(x,y,nose)=>`<g transform="translate(${x} ${y})">
+    <path d="M-18 4l-18 7M-12 6l-16 12M16 4l18 5M11 6l17 11" stroke="#6b4426" stroke-width="4.5" stroke-linecap="round"/>
+    <ellipse rx="25" ry="11" fill="#9a6a40"/><ellipse cx="-2" cy="4" rx="16" ry="5" fill="#c89a6a"/>
+    <path d="M17 -4Q25 -16 32 -18L38 -12Q30 -8 26 2Z" fill="#9a6a40"/>
+    <ellipse cx="38" cy="-18" rx="10" ry="7" fill="#a8774a"/><circle cx="48" cy="-17" r="${nose?4.6:3}" fill="${nose?'#e0302a':'#3a2414'}"/>${nose?'<circle cx="47" cy="-18.5" r="1.4" fill="#fff" opacity=".7"/>':''}
+    <circle cx="38" cy="-21" r="1.8" fill="#1a0e08"/>
+    <path d="M33 -24l-4-12M31 -30l-6-2M36 -24l3-12M38 -31l6-3" stroke="#e2c48f" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M-6 -11v22" stroke="#d42a3a" stroke-width="5"/><circle cx="-6" cy="12" r="3.5" fill="#f2b632"/>
+    <path d="M-24 -2q-8-6-6-12" stroke="#c89a6a" stroke-width="4" stroke-linecap="round" fill="none"/></g>`;
+  const house=(x,w,h,c)=>`<rect x="${x}" y="${300-h}" width="${w}" height="${h}" fill="${c}"/><path d="M${x-8} ${302-h}L${x+w/2} ${270-h}L${x+w+8} ${302-h}Z" fill="#f4fbff"/><rect x="${x+w/2-8}" y="${308-h}" width="16" height="14" rx="2" fill="#ffd77a"/>`;
+  const tree=(x,y,s)=>`<path d="M${x} ${y-44*s}l${16*s} ${26*s}h${-7*s}l${12*s} ${18*s}h${-42*s}l${12*s} ${-18*s}h${-7*s}z" fill="#174a32"/><path d="M${x} ${y-44*s}l${6*s} ${10*s}h${-12*s}z" fill="#eef7ff"/>`;
+  const mid='M20 232C45 225 60 211 90 213C125 217 160 190 205 203';
+  return `<svg viewBox="0 0 640 340" aria-hidden="true">
+  <defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081431"/><stop offset=".6" stop-color="#1b4470"/><stop offset="1" stop-color="#3f7598"/></linearGradient>
+   <radialGradient id="wmoon" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#fffdf0"/><stop offset="1" stop-color="#f1dfa8"/></radialGradient>
+   <linearGradient id="wsl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec4554"/><stop offset="1" stop-color="#9a1724"/></linearGradient>
+   <path id="wmid" d="${mid}"/></defs>
+  <rect width="640" height="340" fill="url(#wsky)"/>${stars}
+  <circle cx="92" cy="66" r="70" fill="#fff6d0" opacity=".1"/><circle cx="92" cy="66" r="40" fill="url(#wmoon)"/><circle cx="80" cy="56" r="7" fill="#e6d08f" opacity=".5"/><circle cx="104" cy="80" r="5" fill="#e6d08f" opacity=".5"/>
+  <path d="M0 290Q160 262 330 284T640 276V340H0Z" fill="#cfe2f2"/>
+  <rect x="24" y="238" width="104" height="62" fill="#83402a"/><path d="M14 242L76 206L138 242Z" fill="#f4fbff"/><rect x="58" y="254" width="36" height="46" fill="#ffd77a"/><path d="M58 254L46 262V300H58ZM94 254L106 262V300H94Z" fill="#9a4630"/>
+  ${house(400,54,40,'#7a3f24')}${house(478,46,52,'#5f6b8a')}${house(552,60,36,'#8a4a2a')}${tree(372,302,1)}${tree(538,300,.8)}${tree(626,304,1.1)}${tree(170,300,1.2)}
+  <path d="M0 312Q200 296 380 310T640 304V340H0Z" fill="#f4fbff"/>
+  <g class="lift"><g class="hov">
+   ${R(14,i=>{const t=i/13;return `<circle class="tw" style="animation-delay:${(i%4)*.25}s" cx="${(222-t*120+Math.sin(i)*6).toFixed(1)}" cy="${(234+t*80).toFixed(1)}" r="${(2.6-t*1.4).toFixed(1)}" fill="#ffe08a"/>`})}
+   <path d="M223 190L205 186M223 190L205 220" stroke="#e9d8b8" stroke-width="2"/>
+   <g class="flap"><path d="M20 215C45 208 60 194 90 196C125 200 160 173 205 186L205 220C160 207 125 234 90 230C60 228 45 242 20 249L32 232Z" fill="#fff8ec" stroke="#d42a3a" stroke-width="3" stroke-linejoin="round"/>
+    <text font-family="Fredoka" font-weight="700" font-size="24" fill="#c42a36" dy="8"><textPath href="#wmid" startOffset="52%" text-anchor="middle">Joyeux Noël !</textPath></text></g>
+   <g transform="translate(300 192) rotate(-14)">
+    <path d="M60 -44Q110 -58 120 -42M60 -38Q150 -34 190 -48M62 -36Q200 -40 260 -54" stroke="#f2b632" stroke-width="2" fill="none"/>
+    ${deer(120,-38)}${deer(190,-44)}${deer(260,-50,1)}
+    <path d="M-66 -40Q-76 -80 -50 -92H-26Q-12 -76 -20 -40Z" fill="#a8793f"/><rect x="-60" y="-106" width="18" height="16" rx="2" fill="#2f7fd8"/><rect x="-53" y="-106" width="4" height="16" fill="#f2b632"/><rect x="-42" y="-100" width="16" height="13" rx="2" fill="#5fd08a"/><rect x="-36" y="-100" width="4" height="13" fill="#d42a3a"/>
+    <ellipse cx="4" cy="-58" rx="26" ry="24" fill="#c42a36"/>
+    <path d="M20 -70Q34 -84 40 -104" stroke="#c42a36" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="41" cy="-108" r="7.5" fill="#fff"/>
+    ${face('pere').replace('<svg ','<svg x="-32" y="-128" width="72" height="72" ')}
+    <path d="M-72 0C-80 -36 -62 -56 -30 -58H52C74 -58 82 -38 72 -26L60 0Z" fill="url(#wsl)"/><path d="M-64 -6C-70 -34 -56 -48 -28 -50H50" stroke="#f2b632" stroke-width="3.5" fill="none"/><path d="M-6 -28q14-16 28 0q-14 16-28 0Z" fill="#f2b632"/>
+    <path d="M-80 18H62C86 18 92 0 80 -10" stroke="#f2b632" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-50 0V18M0 0V18M40 0V18" stroke="#f2b632" stroke-width="4"/>
+   </g>
+  </g></g>
+  </svg>`}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-$('winFace').innerHTML=face('pere');
+$('winArt').innerHTML=winArt();
 function win(){done=true;$('winTime').textContent='Mission réussie en '+fmt(S.elapsed)+' !';$('win').hidden=false;confetti(180)}
 function intro(){queue=[];
   say('grelot',"Oh non, oh non ! Il est 23 heures. Le Père Noël part à minuit… et le coffre des cadeaux est fermé à clé !");
   say('grelot',"C'est encore un coup de Bourrasque, le lutin farceur. Il a changé le code du cadenas et il a laissé ce mot :");
-  say('bourrasque',"Hi hi hi ! J'ai caché 23 parchemins dans la maison, la cuisine, l'atelier de fabrication, la salle du grand ordinateur, le dortoir des lutins et l'écurie. Quand une pièce est terminée, une boule-clé apparaît avec un chiffre du code. Bonne chance !");
+  say('bourrasque',"Hi hi hi ! J'ai caché 24 parchemins dans la maison, la cuisine, l'atelier de fabrication, la salle du grand ordinateur, le dortoir des lutins et l'écurie. Quand une pièce est terminée, une boule-clé apparaît avec un chiffre du code. Bonne chance !");
   say('grelot',"Aide-moi ! Clique sur les objets du décor. Si tu es perdu, utilise la loupe magique.");
   S.intro=true;save()}
 /* ---------- page de titre ---------- */
