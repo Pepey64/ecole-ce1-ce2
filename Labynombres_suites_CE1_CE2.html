@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labynombres des suites – CE1 / CE2</title>
+<style>
+:root{
+  --paper:#FAF6EA; --line:rgba(46,111,149,.16); --ink:#243B2C;
+  --red:#D6483D; --blue:#2E6F95; --yellow:#F2B33D; --green:#4C9A5B;
+  --purple:#7C5CA6; --orange:#E8843C; --grey:#8A8A8A; --grass:#CFE6C4; --grass2:#BBDDAE;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background-color:var(--paper);
+  background-image:repeating-linear-gradient(var(--line) 0px,var(--line) 1px,transparent 1px,transparent 28px);
+  font-family:'Nunito','Segoe UI',Verdana,sans-serif;-webkit-tap-highlight-color:transparent}
+.hand{font-family:'Patrick Hand','Segoe Print','Comic Sans MS','Bradley Hand',cursive}
+#app{max-width:1150px;margin:0 auto;padding:16px 16px 60px}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+h1{margin:4px 0 0;font-size:3rem;font-weight:400;line-height:1;text-align:center}
+.sub{margin:.3rem 0 1rem;font-weight:700;color:var(--blue);text-align:center;font-size:1.15rem}
+#fs{position:fixed;top:10px;right:10px;z-index:20;font-size:1.3rem;width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff}
+
+/* ---------- réglages ---------- */
+.niveaux{display:flex;justify-content:center;gap:12px;margin:0 0 16px}
+.niv{font-size:1.7rem;padding:8px 28px;border-radius:16px;border:3px solid var(--ink);background:#fff;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.niv.on{background:var(--blue);color:#fff}
+.panel{background:#fff;border:2px solid #E4DCC4;border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.panel h2{margin:0 0 8px;font-weight:400;font-size:1.7rem;color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 12px}
+.row > b{min-width:170px;font-size:1.15rem}
+.tog{font-size:1.15rem;padding:8px 14px;border-radius:12px;border:2px solid #9aa5ad;background:#f3f1ea;color:var(--ink);font-weight:800;min-width:52px}
+.tog.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.num{font-size:1.5rem;width:150px;padding:6px 10px;border-radius:12px;border:2px solid var(--ink);font-family:inherit;font-weight:800;text-align:center}
+.small{font-size:1rem;color:#666}
+.warn{color:var(--red);font-weight:800;min-height:1.4em;margin:2px 0 0}
+.apercu{font-size:1.35rem;background:#fff8e1;border:3px dashed var(--yellow);border-radius:14px;padding:10px 14px;text-align:center}
+.apercu b{color:var(--red)}
+.go{display:block;margin:14px auto 0;font-size:2rem;padding:10px 40px;border-radius:18px;border:3px solid var(--ink);background:var(--green);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.go:active,.niv:active,.mini:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.raccourcis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rac{background:#fff;border:3px solid var(--ink);border-left:10px solid var(--c,var(--orange));border-radius:14px;padding:10px 12px;text-align:left;font-size:1.05rem;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.rac b{display:block;font-family:'Patrick Hand','Segoe Print','Comic Sans MS',cursive;font-size:1.45rem;font-weight:400}
+
+/* ---------- jeu ---------- */
+.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:6px}
+.top .ttl{text-align:center;font-size:2rem}
+.mini{font-size:1.05rem;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-weight:800;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.score{font-size:1.25rem;font-weight:800;white-space:nowrap;text-align:right}
+.score .err{color:var(--red)}
+.consigne{text-align:center;font-size:1.5rem;font-weight:800;margin:0 0 6px}
+.consigne .pas{color:var(--red)}
+.bulle{display:flex;justify-content:center;align-items:center;gap:10px;font-size:1.6rem;margin:4px 0 10px;min-height:2.6rem}
+.bulle .v{background:#fff;border:3px solid var(--green);border-radius:12px;padding:2px 12px;font-weight:800}
+.bulle .op{background:var(--orange);color:#fff;border-radius:999px;padding:2px 14px}
+.bulle .q{background:#fff;border:3px dashed var(--blue);border-radius:12px;padding:2px 18px;font-weight:800;color:var(--blue)}
+.board{position:relative;margin:0 auto;background:var(--grass);border:4px solid #7FA86F;border-radius:16px;padding:6px;
+  background-image:radial-gradient(var(--grass2) 1.5px,transparent 1.6px);background-size:14px 14px}
+.grid{display:grid;gap:5px}
+.cell{aspect-ratio:1/1;white-space:nowrap;border-radius:10px;border:2px solid #9DB98F;background:#F4F9EF;display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:var(--ink);user-select:none;position:relative;padding:0;line-height:1;transition:background .15s}
+.cell.start{background:var(--yellow);border-color:#B98314}
+.cell.end{outline:4px dashed var(--red);outline-offset:-6px}
+.cell.done{background:var(--green);color:#fff;border-color:#2F6E3B}
+.cell.cur{box-shadow:0 0 0 4px var(--blue)}
+.cell.ko{animation:shake .4s;background:#F7C9C4;border-color:var(--red)}
+.cell.hint{animation:pulse 0.8s 3;border-color:var(--blue)}
+.cell.sol{background:#BFE0C5}
+.cell .tag{position:absolute;top:2px;left:0;right:0;font-size:.42em;font-weight:800;text-align:center;letter-spacing:.02em}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(46,111,149,.0)}50%{box-shadow:0 0 0 8px rgba(46,111,149,.55)}}
+.pelouse{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:#fff;border:5px solid var(--red);
+  color:var(--red);font-size:2rem;padding:10px 20px;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;text-align:center;line-height:1.1}
+.pelouse.show{opacity:1}
+.pelouse small{display:block;font-size:1.1rem;color:var(--ink);font-family:'Nunito','Segoe UI',Verdana,sans-serif}
+.chaine{margin:12px auto 0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:1.2rem;font-weight:800}
+.chaine span{background:#fff;border:2px solid var(--green);border-radius:8px;padding:2px 8px}
+.chaine i{color:var(--orange);font-style:normal;align-self:center}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.msg{text-align:center;font-weight:800;color:var(--blue);min-height:1.5em;font-size:1.15rem;margin-top:6px}
+.bravo{position:fixed;inset:0;background:rgba(36,59,44,.55);display:flex;align-items:center;justify-content:center;z-index:30}
+.bravo .box{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 26px;max-width:560px;width:92%;text-align:center;box-shadow:0 6px 0 var(--ink)}
+.bravo h2{font-weight:400;font-size:3rem;margin:0;color:var(--green)}
+.bravo p{font-size:1.25rem}
+
+/* ---------- impression ---------- */
+#print{display:none}
+@media print{
+  body{background:#fff}
+  #app,#fs{display:none!important}
+  #print{display:block}
+  .feuille{page-break-after:always;padding:6mm}
+  .feuille:last-child{page-break-after:auto}
+  .feuille h2{font-weight:400;font-size:26pt;margin:0 0 2mm;text-align:center}
+  .feuille p{font-size:13pt;margin:0 0 4mm;text-align:center}
+  .feuille .grid{gap:0;border:2px solid #000}
+  .feuille .cell{border:1px solid #000;border-radius:0;background:#fff!important;color:#000!important;box-shadow:none!important;outline:none}
+  .feuille .cell.start{background:#ddd!important}
+  .feuille .cell.sol{background:#bbb!important}
+  .feuille .cell.end{outline:3px dashed #000;outline-offset:-5px}
+  .nom{font-size:13pt;margin-bottom:4mm}
+}
+</style>
+</head>
+<body>
+<button id="fs" title="Plein écran">⛶</button>
+<div id="app"></div>
+<div id="print"></div>
+<script>
+(function(){
+"use strict";
+var KEY = "labynombres_suites";
+var NIV = {
+  CE1:{ max:1000, pas:[1,2,5,10,20,50,100], couleur:"var(--blue)",
+    rac:[
+      {t:"De 1 en 1",       d:"à partir de 0, 20 cases",   r:{dep:0,  pas:1,  n:20, sens:"+"}},
+      {t:"De 2 en 2",       d:"à partir de 0, 20 cases",   r:{dep:0,  pas:2,  n:20, sens:"+"}},
+      {t:"De 5 en 5",       d:"à partir de 0, 20 cases",   r:{dep:0,  pas:5,  n:20, sens:"+"}},
+      {t:"De 10 en 10",     d:"à partir de 7, 15 cases",   r:{dep:7,  pas:10, n:15, sens:"+"}},
+      {t:"Passer la centaine", d:"de 1 en 1 à partir de 88", r:{dep:88, pas:1, n:25, sens:"+"}},
+      {t:"De 100 en 100",   d:"à partir de 0, 10 cases",   r:{dep:0,  pas:100,n:10, sens:"+"}},
+      {t:"À rebours de 1 en 1", d:"en reculant depuis 50", r:{dep:50, pas:1,  n:20, sens:"-"}},
+      {t:"À rebours de 10 en 10", d:"en reculant depuis 200", r:{dep:200,pas:10, n:20, sens:"-"}}
+    ]},
+  CE2:{ max:10000, pas:[1,2,3,4,5,10,20,25,50,100,200,250,500,1000], couleur:"var(--purple)",
+    rac:[
+      {t:"De 10 en 10",     d:"à partir de 465, 25 cases", r:{dep:465, pas:10, n:25, sens:"+"}},
+      {t:"De 25 en 25",     d:"à partir de 0, 20 cases",   r:{dep:0,   pas:25, n:20, sens:"+"}},
+      {t:"De 50 en 50",     d:"à partir de 750, 20 cases", r:{dep:750, pas:50, n:20, sens:"+"}},
+      {t:"De 100 en 100",   d:"à partir de 1 250, 20 cases", r:{dep:1250,pas:100,n:20, sens:"+"}},
+      {t:"Passer le millier", d:"de 5 en 5 à partir de 960", r:{dep:960, pas:5, n:20, sens:"+"}},
+      {t:"De 1 000 en 1 000", d:"à partir de 0, 10 cases", r:{dep:0,   pas:1000,n:10, sens:"+"}},
+      {t:"À rebours de 100 en 100", d:"en reculant depuis 5 000", r:{dep:5000,pas:100,n:25, sens:"-"}},
+      {t:"À rebours de 3 en 3", d:"en reculant depuis 90", r:{dep:90, pas:3, n:25, sens:"-"}}
+    ]}
+};
+var CASES = [10,15,20,25,30,35,40,45,50];
+
+var R = load() || {niv:"CE1", dep:0, pas:2, n:20, sens:"+", arrivee:true, solution:true};
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(R)); } catch(e){} }
+
+var app = document.getElementById("app");
+function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0"); }
+function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function motPas(p){ return "de " + fmt(p) + " en " + fmt(p); }
+
+/* ---------- vérification des réglages ---------- */
+function verifier(){
+  var N = NIV[R.niv];
+  if (N.pas.indexOf(R.pas) < 0) R.pas = N.pas[1];
+  R.dep = Math.max(0, Math.min(N.max, Math.round(+R.dep || 0)));
+  var fin = R.sens === "+" ? R.dep + R.pas*R.n : R.dep - R.pas*R.n;
+  if (fin > N.max) return "On dépasse " + fmt(N.max) + " : choisis un nombre de départ plus petit, un pas plus petit ou moins de cases.";
+  if (fin < 0) return "On passe sous 0 : choisis un nombre de départ plus grand, un pas plus petit ou moins de cases.";
+  return "";
+}
+function suite(){ var s=[]; for (var i=0;i<=R.n;i++) s.push(R.sens==="+" ? R.dep+i*R.pas : R.dep-i*R.pas); return s; }
+
+/* ---------- écran des réglages ---------- */
+function menu(){
+  stopKeys();
+  var N = NIV[R.niv];
+  if (N.pas.indexOf(R.pas) < 0) R.pas = N.pas[1];
+  var h = '<h1 class="hand">Labynombres des suites</h1>' +
+    '<p class="sub">Trouve le chemin en suivant la suite des nombres. On passe par les côtés, jamais en diagonale !</p>' +
+    '<div class="niveaux"><button class="niv hand '+(R.niv==="CE1"?"on":"")+'" data-niv="CE1">CE1</button>' +
+    '<button class="niv hand '+(R.niv==="CE2"?"on":"")+'" data-niv="CE2">CE2</button></div>' +
+    '<div class="panel"><h2 class="hand">Mon labynombre</h2>' +
+    '<div class="row"><b>Nombre de départ</b><input class="num" id="dep" type="number" inputmode="numeric" min="0" max="'+N.max+'" value="'+R.dep+'">' +
+      '<button class="tog" id="hasard" title="Nombre au hasard">🎲 Au hasard</button><span class="small">(de 0 à '+fmt(N.max)+')</span></div>' +
+    '<div class="row"><b>Le pas</b>' + N.pas.map(function(p){ return '<button class="tog '+(p===R.pas?"on":"")+'" data-pas="'+p+'">'+fmt(p)+'</button>'; }).join("") + '</div>' +
+    '<div class="row"><b>Sens</b><button class="tog '+(R.sens==="+"?"on":"")+'" data-sens="+">➡️ En avançant (+)</button>' +
+      '<button class="tog '+(R.sens==="-"?"on":"")+'" data-sens="-">⬅️ En reculant (−)</button></div>' +
+    '<div class="row"><b>Nombre de cases</b>' + CASES.map(function(c){ return '<button class="tog '+(c===R.n?"on":"")+'" data-n="'+c+'">'+c+'</button>'; }).join("") + '</div>' +
+    '<div class="row"><b>Options</b><button class="tog '+(R.arrivee?"on":"")+'" id="arr">🚩 Montrer l\'arrivée</button>' +
+      '<button class="tog '+(R.solution?"on":"")+'" id="sol">📄 Solution à l\'impression</button></div>' +
+    '<div class="apercu" id="apercu"></div><p class="warn" id="warn"></p>' +
+    '<button class="go hand" id="go">C\'est parti !</button></div>' +
+    '<div class="panel"><h2 class="hand">Raccourcis '+R.niv+'</h2><div class="raccourcis">' +
+      N.rac.map(function(r,i){ return '<button class="rac" style="--c:'+(r.r.sens==="-"?"var(--purple)":"var(--orange)")+'" data-rac="'+i+'"><b>'+r.t+'</b>'+r.d+'</button>'; }).join("") +
+    '</div></div>';
+  app.innerHTML = h;
+
+  function maj(){
+    var w = verifier();
+    var s = suite();
+    document.getElementById("warn").textContent = w;
+    document.getElementById("go").disabled = !!w;
+    document.getElementById("go").style.opacity = w ? .4 : 1;
+    var op = (R.sens==="+" ? "+ " : "− ") + fmt(R.pas);
+    document.getElementById("apercu").innerHTML = w ? "…" :
+      'Je pars de <b>'+fmt(R.dep)+'</b> et '+(R.sens==="+"?"j\'avance":"je recule")+' <b>'+motPas(R.pas)+'</b> ('+op+') : ' +
+      fmt(s[0])+', '+fmt(s[1])+', '+fmt(s[2])+'… jusqu\'à <b>'+fmt(s[s.length-1])+'</b>';
+    save();
+  }
+  app.querySelectorAll("[data-niv]").forEach(function(b){ b.onclick=function(){ R.niv=b.dataset.niv; if (R.dep>NIV[R.niv].max) R.dep=0; menu(); }; });
+  app.querySelectorAll("[data-pas]").forEach(function(b){ b.onclick=function(){ R.pas=+b.dataset.pas; menu(); }; });
+  app.querySelectorAll("[data-sens]").forEach(function(b){ b.onclick=function(){ R.sens=b.dataset.sens; menu(); }; });
+  app.querySelectorAll("[data-n]").forEach(function(b){ b.onclick=function(){ R.n=+b.dataset.n; menu(); }; });
+  app.querySelectorAll("[data-rac]").forEach(function(b){ b.onclick=function(){ var r=N.rac[+b.dataset.rac].r; R.dep=r.dep;R.pas=r.pas;R.n=r.n;R.sens=r.sens; save(); jouer(); }; });
+  document.getElementById("arr").onclick=function(){ R.arrivee=!R.arrivee; menu(); };
+  document.getElementById("sol").onclick=function(){ R.solution=!R.solution; menu(); };
+  document.getElementById("dep").oninput=function(){ R.dep=+this.value; maj(); };
+  document.getElementById("hasard").onclick=function(){
+    var etendue = R.pas*R.n, lo, hi;
+    if (R.sens==="+"){ lo=0; hi=N.max-etendue; } else { lo=etendue; hi=N.max; }
+    if (hi < lo){ document.getElementById("warn").textContent="Impossible avec ce pas et ce nombre de cases : réduis l'un des deux."; return; }
+    var pro = R.niv==="CE1" ? Math.min(hi, Math.max(lo, 150)) : hi; // CE1 : surtout des petits nombres
+    if (Math.random()<.35) pro = hi;
+    R.dep = rnd(lo, Math.max(lo, pro));
+    document.getElementById("dep").value=R.dep; maj();
+  };
+  document.getElementById("go").onclick=function(){ if (!verifier()) jouer(); };
+  maj();
+}
+
+/* ---------- fabrication du labyrinthe ---------- */
+function dims(L){
+  var area = Math.ceil(L*2.1)+4;
+  var rows = Math.max(4, Math.round(Math.sqrt(area/1.45)));
+  var cols = Math.max(5, Math.ceil(area/rows));
+  return {cols:cols, rows:rows};
+}
+function voisins(i,cols,rows){
+  var x=i%cols, y=Math.floor(i/cols), v=[];
+  if (x>0) v.push(i-1); if (x<cols-1) v.push(i+1);
+  if (y>0) v.push(i-cols); if (y<rows-1) v.push(i+cols);
+  return v;
+}
+function chemin(L,cols,rows,strict){
+  var total=cols*rows, inP=new Uint8Array(total), path=[], opts=[], budget=60000;
+  var start = rnd(0,rows-1)*cols;            // une case de la colonne de gauche
+  path.push(start); inP[start]=1; opts.push(null);
+  function ok(c,prev){
+    if (inP[c]) return false;
+    if (!strict) return true;
+    var v=voisins(c,cols,rows);
+    for (var k=0;k<v.length;k++) if (v[k]!==prev && inP[v[k]]) return false;
+    return true;
+  }
+  while (path.length && path.length<L && budget-->0){
+    var top=path.length-1, cur=path[top];
+    if (opts[top]===null){
+      opts[top]=shuffle(voisins(cur,cols,rows).slice());
+    }
+    var moved=false;
+    while (opts[top].length){
+      var c=opts[top].pop();
+      if (ok(c,cur)){ path.push(c); inP[c]=1; opts.push(null); moved=true; break; }
+    }
+    if (!moved){ inP[cur]=0; path.pop(); opts.pop(); }
+  }
+  return path.length===L ? path : null;
+}
+function fabriquer(){
+  var s=suite(), L=s.length, d=dims(L), path=null, essais=0;
+  while (!path && essais<80){
+    path = chemin(L,d.cols,d.rows, essais<60);
+    essais++;
+    if (!path && essais%20===0){ d.cols++; }
+  }
+  var total=d.cols*d.rows, val=new Array(total), idx=new Array(total).fill(-1);
+  path.forEach(function(c,k){ val[c]=s[k]; idx[c]=k; });
+  // pièges : chaque case libre prend une valeur proche de la case du chemin la plus proche
+  var dist=new Array(total).fill(1e9), near=new Array(total).fill(-1), q=[];
+  path.forEach(function(c,k){ dist[c]=0; near[c]=k; q.push(c); });
+  for (var h=0;h<q.length;h++){ var c=q[h]; voisins(c,d.cols,d.rows).forEach(function(n){ if (dist[n]>dist[c]+1){ dist[n]=dist[c]+1; near[n]=near[c]; q.push(n); } }); }
+  var max=NIV[R.niv].max;
+  for (var i=0;i<total;i++){
+    if (idx[i]>=0) continue;
+    var interdit={};
+    voisins(i,d.cols,d.rows).forEach(function(n){ if (idx[n]>=0) interdit[idx[n]<L-1 ? s[idx[n]+1] : s[L-1]+(R.sens==="+"?R.pas:-R.pas)]=1; });
+    val[i]=piege(s, Math.min(near[i]+1, L-1), interdit, max);
+  }
+  return {cols:d.cols, rows:d.rows, path:path, val:val, idx:idx, s:s};
+}
+function piege(s,k,interdit,max){
+  var v=s[k], p=R.pas, sg=(R.sens==="+"?1:-1), proches=[], suiteVals=[];
+  // 1) des nombres de la suite, mais pas à leur place
+  [-2,-1,0,1,2,3].forEach(function(o){ if (s[k+o]!==undefined) suiteVals.push(s[k+o]); });
+  // 2) des « presque bons » : erreur de pas, de dizaine, de centaine, chiffres inversés
+  var ec=[1,-1,p+1,p-1,-p,2*p];
+  if (p>1) ec.push(Math.round(p/2));
+  if (p>=10 || v>=20) ec.push(10,-10);
+  if (p>=100 || v>=200) ec.push(100,-100);
+  if (p>=1000 || v>=2000) ec.push(1000,-1000);
+  ec.forEach(function(dd){ if (dd) proches.push(v+sg*dd); });
+  var str=String(v);
+  if (str.length>=2){ var a=str.split(""); var t=a[a.length-1]; a[a.length-1]=a[a.length-2]; a[a.length-2]=t; if (a[0]!=="0") proches.push(+a.join("")); }
+  function bon(x){ return x>=0 && x<=max && !interdit[x]; }
+  suiteVals=suiteVals.filter(bon); proches=proches.filter(bon);
+  var liste = (Math.random()<.5 && suiteVals.length) ? suiteVals : (proches.length ? proches : suiteVals);
+  if (!liste.length){ var x, tries=0; do { x=rnd(Math.max(0,v-3*p-5), Math.min(max,v+3*p+5)); } while (interdit[x] && tries++<80); return x; }
+  return liste[Math.floor(Math.random()*liste.length)];
+}
+
+/* ---------- jeu ---------- */
+var G=null;
+function jouer(){
+  if (verifier()){ menu(); return; }
+  save();
+  G = fabriquer(); G.pos=0; G.err=0; G.aides=0; G.t0=Date.now(); G.fini=false;
+  var op = (R.sens==="+" ? "+" : "−") + " " + fmt(R.pas);
+  app.innerHTML =
+    '<div class="top"><button class="mini" id="back">⬅ Réglages</button>' +
+    '<div class="ttl hand">Labynombre '+R.niv+'</div>' +
+    '<div class="score" id="score"></div></div>' +
+    '<p class="consigne">Suis la suite '+(R.sens==="+"?"en avançant":"en reculant")+' <span class="pas">'+motPas(R.pas)+'</span> ('+op+') depuis <span class="pas">'+fmt(R.dep)+'</span>.</p>' +
+    '<div class="bulle" id="bulle"></div>' +
+    '<div class="board" id="board"><div class="grid" id="grid"></div><div class="pelouse hand" id="pel">Pelouse interdite !<small></small></div></div>' +
+    '<div class="msg" id="msg"></div>' +
+    '<div class="chaine" id="chaine"></div>' +
+    '<div class="actions"><button class="mini" id="aide">💡 Aide</button><button class="mini" id="voir">👀 Voir la solution</button>' +
+    '<button class="mini" id="neuf">🔄 Nouveau labynombre</button><button class="mini" id="imp">🖨 Imprimer</button></div>';
+  var grid=document.getElementById("grid");
+  grid.style.gridTemplateColumns="repeat("+G.cols+",1fr)";
+  var html="";
+  for (var i=0;i<G.cols*G.rows;i++){
+    var cl="cell";
+    if (i===G.path[0]) cl+=" start cur";
+    if (R.arrivee && i===G.path[G.path.length-1]) cl+=" end";
+    html+='<button class="'+cl+'" data-i="'+i+'">'+(i===G.path[0]?'<span class="tag">DÉPART</span>':'')+(R.arrivee && i===G.path[G.path.length-1]?'<span class="tag">ARRIVÉE</span>':'')+fmt(G.val[i])+'</button>';
+  }
+  grid.innerHTML=html;
+  taille();
+  grid.querySelectorAll(".cell").forEach(function(b){ b.onclick=function(){ clic(+b.dataset.i, b); }; });
+  document.getElementById("back").onclick=menu;
+  document.getElementById("neuf").onclick=jouer;
+  document.getElementById("aide").onclick=aide;
+  document.getElementById("voir").onclick=voir;
+  document.getElementById("imp").onclick=imprimer;
+  majInfos();
+  startKeys(function(e){ if (e.key==="Escape") menu(); });
+}
+function taille(){
+  var board=document.getElementById("board"); if (!board) return;
+  var maxW=Math.min(app.clientWidth-32, 1100);
+  var maxH=window.innerHeight-260;
+  var cell=Math.floor(Math.min(maxW/G.cols, Math.max(48, maxH/G.rows), 110));
+  board.style.width=(cell*G.cols+12)+"px";
+  board.style.maxWidth="100%";
+  var chiffres=String(Math.max.apply(null,G.val)).length;
+  var f=cell*(chiffres<=2?0.42:chiffres===3?0.36:chiffres===4?0.26:0.21);
+  document.querySelectorAll("#grid .cell").forEach(function(c){ c.style.fontSize=f+"px"; });
+}
+window.addEventListener("resize", function(){ if (G && document.getElementById("grid")) taille(); });
+
+function majInfos(){
+  var s=G.s, k=G.pos;
+  document.getElementById("score").innerHTML = (k)+" / "+R.n+" cases<br><span class=\"err\">"+(G.err?"❌ "+G.err:"")+"</span>"+(G.aides?" 💡 "+G.aides:"");
+  var op=(R.sens==="+"?"+ ":"− ")+fmt(R.pas);
+  document.getElementById("bulle").innerHTML = G.fini ? '<span class="v">🏁 '+fmt(s[s.length-1])+'</span>' :
+    '<span class="v">'+fmt(s[k])+'</span><span class="op hand">'+op+'</span><span>=</span><span class="q">?</span>';
+  var ch=s.slice(0,k+1).map(function(x){ return '<span>'+fmt(x)+'</span>'; }).join('<i>→</i>');
+  document.getElementById("chaine").innerHTML = ch;
+}
+function cellEl(i){ return document.querySelector('#grid .cell[data-i="'+i+'"]'); }
+function clic(i,b){
+  if (G.fini) return;
+  var cur=G.path[G.pos], next=G.path[G.pos+1];
+  var msg=document.getElementById("msg");
+  if (i===cur) return;
+  if (G.idx[i]>=0 && G.idx[i]<=G.pos) return; // déjà parcourue
+  if (voisins(cur,G.cols,G.rows).indexOf(i)<0){
+    msg.textContent="Choisis une case qui touche ta case par un côté (pas en diagonale).";
+    return;
+  }
+  if (i===next){
+    msg.textContent="";
+    cellEl(cur).classList.remove("cur");
+    b.classList.add("done","cur"); b.classList.remove("hint");
+    G.pos++;
+    if (G.pos===R.n){ G.fini=true; majInfos(); setTimeout(bravo, 450); return; }
+    majInfos();
+  } else {
+    G.err++;
+    b.classList.remove("ko"); void b.offsetWidth; b.classList.add("ko");
+    setTimeout(function(){ b.classList.remove("ko"); }, 600);
+    var pel=document.getElementById("pel");
+    var op=R.sens==="+"?"+":"−";
+    pel.querySelector("small").textContent = fmt(G.s[G.pos])+" "+op+" "+fmt(R.pas)+" ne fait pas "+fmt(G.val[i]);
+    pel.classList.add("show"); clearTimeout(G.tp); G.tp=setTimeout(function(){ pel.classList.remove("show"); }, 1400);
+    majInfos();
+  }
+}
+function aide(){
+  if (G.fini) return;
+  G.aides++;
+  var n=G.path[G.pos+1], e=cellEl(n);
+  e.classList.remove("hint"); void e.offsetWidth; e.classList.add("hint");
+  var op=R.sens==="+"?"+":"−";
+  document.getElementById("msg").textContent = fmt(G.s[G.pos])+" "+op+" "+fmt(R.pas)+" = "+fmt(G.s[G.pos+1])+" : cherche cette case juste à côté.";
+  majInfos();
+}
+function voir(){
+  G.path.forEach(function(c,k){ if (k>G.pos) cellEl(c).classList.add("sol"); });
+  document.getElementById("msg").textContent="Voici le chemin. Clique sur 🔄 pour un nouveau labynombre.";
+  G.fini=true; majInfos();
+}
+function bravo(){
+  var t=Math.round((Date.now()-G.t0)/1000), m=Math.floor(t/60), sec=t%60;
+  var d=document.createElement("div"); d.className="bravo";
+  var etoiles = G.err===0 && G.aides===0 ? "⭐⭐⭐" : (G.err+G.aides<=3 ? "⭐⭐" : "⭐");
+  d.innerHTML='<div class="box"><h2 class="hand">Bravo !</h2><div style="font-size:2.4rem">'+etoiles+'</div>' +
+    '<p>Tu as suivi la suite '+motPas(R.pas)+' de <b>'+fmt(G.s[0])+'</b> à <b>'+fmt(G.s[G.s.length-1])+'</b>.</p>' +
+    '<p>'+(G.err? "Erreurs : "+G.err : "Aucune erreur !")+(G.aides?" · Aides : "+G.aides:"")+' · Temps : '+(m?m+" min ":"")+sec+" s</p>" +
+    '<div class="actions"><button class="mini" id="b1">🔄 Un autre</button><button class="mini" id="b2">⚙️ Réglages</button></div></div>';
+  document.body.appendChild(d);
+  d.querySelector("#b1").onclick=function(){ d.remove(); jouer(); };
+  d.querySelector("#b2").onclick=function(){ d.remove(); menu(); };
+}
+
+/* ---------- impression ---------- */
+function feuille(sol){
+  var html='<div class="feuille">'+(sol?'':'<div class="nom">Prénom : ……………………………… Date : ……………</div>') +
+    '<h2 class="hand">Labynombre '+(sol?"— solution":"")+'</h2>' +
+    '<p>Pars de la case grise <b>'+fmt(R.dep)+'</b> et suis la suite '+(R.sens==="+"?"en avançant":"en reculant")+' <b>'+motPas(R.pas)+'</b>. Colorie le chemin. On passe par les côtés, jamais en diagonale.</p>' +
+    '<div class="grid" style="grid-template-columns:repeat('+G.cols+',1fr);width:'+Math.min(180, G.cols*24)+'mm;margin:0 auto">';
+  var chiffres=String(Math.max.apply(null,G.val)).length;
+  var fs = chiffres<=2?14:chiffres===3?12:chiffres===4?10:8.5;
+  if (G.cols>10) fs-=1.5;
+  for (var i=0;i<G.cols*G.rows;i++){
+    var cl="cell"; if (i===G.path[0]) cl+=" start"; if (R.arrivee && i===G.path[G.path.length-1]) cl+=" end";
+    if (sol && G.idx[i]>0) cl+=" sol";
+    html+='<div class="'+cl+'" style="font-size:'+fs+'pt">'+fmt(G.val[i])+'</div>';
+  }
+  return html+'</div></div>';
+}
+function imprimer(){
+  document.getElementById("print").innerHTML = feuille(false) + (R.solution ? feuille(true) : "");
+  window.print();
+}
+
+var keyH=null;
+function startKeys(f){ stopKeys(); keyH=f; document.addEventListener("keydown", keyH); }
+function stopKeys(){ if (keyH) document.removeEventListener("keydown", keyH); keyH=null; }
+document.getElementById("fs").onclick=function(){
+  try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch(e){}
+};
+menu();
+})();
+</script>
+</body>
+</html>
