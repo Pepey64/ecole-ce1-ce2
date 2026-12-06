@@ -84,6 +84,11 @@ h1{margin:4px 0 0;font-size:3rem;font-weight:400;line-height:1;text-align:center
 .cell.maison .fumee circle:nth-child(2){animation-delay:.8s}.cell.maison .fumee circle:nth-child(3){animation-delay:1.6s}
 @keyframes maison{0%{transform:scale(0) translateY(40%);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
 @keyframes fumee{0%{transform:translateY(0) scale(.6);opacity:.9}100%{transform:translateY(-14px) scale(1.4);opacity:0}}
+.cell.gazon{color:transparent!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  outline:none;transition:color .9s,background-color .9s,border-color .9s;cursor:default}
+.cell.gazon .fleur{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8em;color:initial;opacity:0;animation:fleur .8s .6s forwards}
+@keyframes fleur{to{opacity:.85}}
+.cell.gazon::after{content:none}
 .cell.ko::after{content:"🌿";position:absolute;right:3px;bottom:2px;font-size:.6em}
 .cell .tag{position:absolute;top:2px;left:0;right:0;font-size:.42em;font-weight:800;text-align:center;letter-spacing:.02em}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -101,10 +106,12 @@ h1{margin:4px 0 0;font-size:3rem;font-weight:400;line-height:1;text-align:center
 .chaine i{color:var(--orange);font-style:normal;align-self:center}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
 .msg{text-align:center;font-weight:800;color:var(--blue);min-height:1.5em;font-size:1.15rem;margin-top:6px}
-.bravo{position:fixed;inset:0;background:rgba(36,59,44,.55);display:flex;align-items:center;justify-content:center;z-index:30}
-.bravo .box{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 26px;max-width:560px;width:92%;text-align:center;box-shadow:0 6px 0 var(--ink)}
-.bravo h2{font-weight:400;font-size:3rem;margin:0;color:var(--green)}
-.bravo p{font-size:1.25rem}
+.bravo{position:fixed;left:0;right:0;bottom:12px;display:flex;justify-content:center;z-index:30;pointer-events:none}
+.bravo .box{pointer-events:auto;animation:monte .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes monte{from{transform:translateY(120%)}to{transform:translateY(0)}}
+.bravo .box{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:12px 22px;max-width:620px;width:92%;text-align:center;box-shadow:0 6px 0 var(--ink)}
+.bravo h2{font-weight:400;font-size:2.4rem;margin:0;color:var(--green)}
+.bravo p{font-size:1.15rem;margin:.4em 0}
 
 /* ---------- impression ---------- */
 #print{display:none}
@@ -185,6 +192,7 @@ function suite(){ var s=[]; for (var i=0;i<=R.n;i++) s.push(R.sens==="+" ? R.dep
 /* ---------- écran des réglages ---------- */
 function menu(){
   stopKeys();
+  document.querySelectorAll(".bravo").forEach(function(x){ x.remove(); });
   if (CASES.indexOf(R.n) < 0) R.n = 30;
   var N = NIV[R.niv];
   if (N.pas.indexOf(R.pas) < 0) R.pas = N.pas[1];
@@ -324,6 +332,7 @@ function piege(s,k,interdit,max){
 /* ---------- jeu ---------- */
 var G=null;
 function jouer(){
+  document.querySelectorAll(".bravo").forEach(function(x){ x.remove(); });
   if (verifier()){ menu(); return; }
   save();
   G = fabriquer(); G.pos=0; G.err=0; G.aides=0; G.t0=Date.now(); G.fini=false; G.routes=[];
@@ -397,7 +406,18 @@ var MAISON='<svg viewBox="0 0 100 100" aria-hidden="true"><g class="fumee" fill=
   '<rect x="42" y="62" width="17" height="30" rx="2" fill="#8B5A2B" stroke="#4A3416" stroke-width="2.5"/><circle cx="55" cy="78" r="1.8" fill="#F2B33D"/>'+
   '<rect x="26" y="54" width="12" height="12" fill="#9FD3EE" stroke="#4A3416" stroke-width="2.5"/><rect x="64" y="54" width="12" height="12" fill="#9FD3EE" stroke="#4A3416" stroke-width="2.5"/>'+
   '<rect x="8" y="91" width="84" height="5" rx="2" fill="#7FA86F"/></svg>';
+function effacerPelouse(){
+  var deco=["🌼","🌿","🌸","🌱","🍀"];
+  document.querySelectorAll("#grid .cell").forEach(function(c){
+    var i=+c.dataset.i;
+    if (G.idx[i]>=0) return;
+    c.classList.remove("ko","hint");
+    c.classList.add("gazon");
+    if (Math.random()<0.18) c.insertAdjacentHTML("beforeend",'<span class="fleur">'+deco[Math.floor(Math.random()*deco.length)]+'</span>');
+  });
+}
 function poserMaison(i){
+  effacerPelouse();
   var c=cellEl(i); c.classList.remove("end","cur","sol","done","hint");
   c.classList.add("maison"); c.innerHTML=MAISON+'<span class="plaque">'+fmt(G.val[i])+'</span>';
 }
@@ -429,7 +449,7 @@ function clic(i,b){
     relier(cur,i);
     b.classList.add("done","cur"); b.classList.remove("hint");
     G.pos++;
-    if (G.pos===R.n){ G.fini=true; majInfos(); poserMaison(i); msg.textContent="Tu es arrivé à la maison !"; setTimeout(bravo, 1900); return; }
+    if (G.pos===R.n){ G.fini=true; majInfos(); poserMaison(i); msg.textContent="Tu es arrivé à la maison !"; setTimeout(bravo, 2600); return; }
     b.insertAdjacentHTML("beforeend", MOI);
     majInfos();
   } else {
@@ -465,13 +485,14 @@ function bravo(){
   var t=Math.round((Date.now()-G.t0)/1000), m=Math.floor(t/60), sec=t%60;
   var d=document.createElement("div"); d.className="bravo";
   var etoiles = G.err===0 && G.aides===0 ? "⭐⭐⭐" : (G.err+G.aides<=3 ? "⭐⭐" : "⭐");
-  d.innerHTML='<div class="box"><h2 class="hand">Bravo !</h2><div style="font-size:2.4rem">'+etoiles+'</div>' +
-    '<div style="width:110px;margin:0 auto">'+MAISON+'</div><p>Tu es arrivé à la maison en suivant la suite '+motPas(R.pas)+' de <b>'+fmt(G.s[0])+'</b> à <b>'+fmt(G.s[G.s.length-1])+'</b>.</p>' +
+  d.innerHTML='<div class="box"><h2 class="hand">Bravo ! <span style="font-size:.8em">'+etoiles+'</span></h2>' +
+    '<p>Tu es arrivé à la maison en suivant la suite '+motPas(R.pas)+' de <b>'+fmt(G.s[0])+'</b> à <b>'+fmt(G.s[G.s.length-1])+'</b>.</p>' +
     '<p>'+(G.err? "Erreurs : "+G.err : "Aucune erreur !")+(G.aides?" · Aides : "+G.aides:"")+' · Temps : '+(m?m+" min ":"")+sec+" s</p>" +
-    '<div class="actions"><button class="mini" id="b1">🔄 Un autre</button><button class="mini" id="b2">⚙️ Réglages</button></div></div>';
+    '<div class="actions"><button class="mini" id="b1">🔄 Un autre</button><button class="mini" id="b2">⚙️ Réglages</button><button class="mini" id="b3">👀 Regarder mon chemin</button></div></div>';
   document.body.appendChild(d);
   d.querySelector("#b1").onclick=function(){ d.remove(); jouer(); };
   d.querySelector("#b2").onclick=function(){ d.remove(); menu(); };
+  d.querySelector("#b3").onclick=function(){ d.remove(); };
 }
 
 /* ---------- impression ---------- */
