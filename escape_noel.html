@@ -1224,6 +1224,8 @@ const ROOMS=[
    "Commence par la balance aux 2 ours : 2 ours pèsent 10 kg, donc 1 ours pèse la moitié. Ensuite, remplace l'ours par son poids dans les autres balances. Pour les 3 ballons : calcule d'abord ce que pèse l'autre côté, puis partage en 3.","Ballon 2 kg, poupée 3 kg, ours 5 kg, train 9 kg : le traîneau est bien équilibré !")]}
 ];
 const N=ROOMS.length;const SPOT={};ROOMS.forEach((r,i)=>SPOT[r.spot]=i);
+/* en CE2, ces parchemins reprennent l'exercice du CE1 (choix de l'enseignante) */
+['soupe','bacs','lits','balance'].forEach(s=>{const r=ROOMS[SPOT[s]];r.lv[2]=r.lv[1]});
 const inScene=s=>ROOMS.map((r,i)=>r.scene===s?i:-1).filter(i=>i>=0);
 const BADGE={lettres:[528,470],train:[375,300],hotte:[286,425],facture:[516,330],biscuits:[852,365],bocal:[368,282],recettes:[948,355],frigo:[620,175],machine:[150,110],bacs:[797,445],tableau:[525,132],caisses:[350,425],ecran:[352,100],clavier:[500,372],imprimante:[130,316],panneau:[115,86],soupe:[110,226],guirlande:[440,100],doudous:[725,150],lits:[185,110],partition:[96,110],ciel:[520,130],sacs:[400,430],balance:[870,100]};
 const FLAVOR={fenetre:"Il neige à gros flocons. La lune éclaire le chemin du traîneau.",sapin:"Les boules brillent… mais Bourrasque n'a rien caché dans le sapin.",nounours:"Le nounours te fait un clin d'œil. Rien ici !",chaussettes:"Une chaussette trouée… Rien dedans, à part un vieux bonbon collant !",horloge:"Il est 23 h 12 ! Il faut se dépêcher !",
